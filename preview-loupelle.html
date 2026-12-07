@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System — Loupelle</title>
+
+<!-- Web-safe stand-ins: Inter Tight (for the brand sans), Urbanist (for the geometric display), DM Mono (exact) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter+Tight:wght@400&family=Urbanist:wght@400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    /* Surfaces — audited */
+    --surface-paper: #F4F3F0;      /* page canvas: warm uncoated off-white */
+    --surface-panel: #FFFFFF;      /* dock, modal, label cards */
+    --surface-stone: #CFCDC7;      /* modal scrim, image placeholder */
+    --surface-lime: #E3F794;       /* full-bleed poster floods */
+
+    /* Ink */
+    --ink: #1A1915;
+    --ink-muted: #82868E;
+    --ink-on-image: #FFFFFF;
+
+    /* Lines — almost never drawn */
+    --hairline: rgba(26, 25, 21, 0.12);
+    --hairline-strong: rgba(26, 25, 21, 0.24);
+
+    /* Brand pops — audited */
+    --lime: #E3F794;
+    --lime-ink: #1A1915;
+    --error: #D80000;
+
+    /* Geometry */
+    --radius-none: 0;
+    --radius-print: 2px;
+    --radius-round: 100%;
+    --button-height: 2.65rem;          /* 50px @ 19px root */
+    --button-cap: .7rem;               /* 13.3px half-ellipse caps */
+    --header-height: calc(var(--button-height) + .6rem);
+    --grid-margin: .6rem;
+    --grid-gutter: .6rem;
+
+    /* Spacing (rem of the 19px root) */
+    --space-1: .3rem;  --space-2: .6rem;  --space-3: .75rem; --space-4: 1rem;  --space-5: 1.5rem;
+    --space-6: 2rem;   --space-7: 3.5rem; --space-8: 5rem;   --space-9: 8rem;
+
+    /* Motion — audited easing curves */
+    --ease-out-swift: cubic-bezier(.55, 0, .1, 1);
+    --ease-out-power2: cubic-bezier(.215, .61, .355, 1);
+    --ease-in-out-power1: cubic-bezier(.455, .03, .515, .955);
+    --ease-out-expo: cubic-bezier(.19, 1, .22, 1);
+
+    /* Fonts */
+    --font-sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;  /* stands in for Beausite */
+    --font-display: 'Urbanist', 'Futura', sans-serif;                 /* stands in for CM Geom */
+    --font-mono: 'DM Mono', ui-monospace, monospace;
+
+    /* Photographic placeholders (no real imagery ships with the preview) */
+    --ph-a: radial-gradient(120% 90% at 30% 20%, #e9d8c2 0%, #b89a78 55%, #6f5a44 100%);
+    --ph-b: radial-gradient(110% 100% at 70% 30%, #d7dde0 0%, #8e9aa1 55%, #47525a 100%);
+    --ph-c: radial-gradient(100% 100% at 40% 60%, #f0c9a8 0%, #c9764a 50%, #6b3320 100%);
+    --ph-d: radial-gradient(120% 100% at 60% 20%, #dfe6cf 0%, #98a77a 55%, #4e5a3a 100%);
+    --ph-e: radial-gradient(120% 100% at 50% 30%, #2f2e2a 0%, #1f1e1b 60%, #0f0f0d 100%);
+    --ph-f: radial-gradient(120% 100% at 30% 70%, #f2e6d6 0%, #d8c3a6 50%, #a3896a 100%);
+    --ph-g: radial-gradient(120% 100% at 70% 70%, #c9d6ea 0%, #7f95b8 55%, #3d4f6e 100%);
+    --ph-h: radial-gradient(110% 100% at 40% 30%, #efd3d3 0%, #c78f8f 55%, #7a4747 100%);
+  }
+  @media (min-width: 1024px) {
+    :root { --grid-margin: .75rem; --grid-gutter: .75rem; }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    background: var(--surface-paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (min-width: 1024px) {
+    html { font-size: max(19px, min(100vw * 19 / 1512, 100svh * 19 / 982)); }
+  }
+  body { background: var(--surface-paper); overflow-x: clip; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; letter-spacing: inherit; }
+  img, svg { display: block; }
+  h1, h2, h3, h4, p { font-weight: 400; }
+
+  /* ---------- type ---------- */
+  .t-mono { font-family: var(--font-mono); font-size: .65rem; letter-spacing: .03em; line-height: 1.1; text-transform: uppercase; }
+  .t-display { font-family: var(--font-display); font-size: clamp(120px, 16.5vw, 250px); line-height: 1; letter-spacing: -.02em; }
+  .t-h1 { font-size: 3rem; line-height: 1.15; }
+  .t-h2 { font-size: 2.1rem; line-height: 1.1; }
+  .t-h3 { font-size: 1.93rem; line-height: 1.1; }
+  .t-h4 { font-size: 1.2rem; line-height: 1.05; }
+  .t-body { font-size: 1rem; line-height: 1.15; }
+  .t-small { font-size: .85rem; line-height: 1.2; }
+  .muted { color: var(--ink-muted); }
+  @media (max-width: 1023px) {
+    .t-h1 { font-size: 2.05rem; }
+    .t-h2 { font-size: 1.6rem; }
+    .t-h3 { font-size: 1.5rem; }
+  }
+
+  /* ---------- layout ---------- */
+  .section { position: relative; padding: var(--space-9) var(--grid-margin); }
+  .section + .section { padding-top: 0; }
+  .sec-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--grid-gutter); margin-bottom: var(--space-7); }
+  .sec-head .t-mono { grid-column: 1 / span 3; padding-top: .55rem; }
+  .sec-head .t-h2 { grid-column: 4 / span 7; }
+  .sec-head .lede { grid-column: 4 / span 6; margin-top: var(--space-4); }
+  @media (max-width: 1023px) {
+    .sec-head { display: block; }
+    .sec-head .t-h2 { margin-top: var(--space-4); }
+  }
+
+  /* ---------- the stadium button ---------- */
+  .ui-button { position: relative; display: inline-block; padding: 0 .35rem; vertical-align: middle; }
+  .ui-button.-lime  { --b-bg: var(--lime);          --b-fg: var(--lime-ink);      --b-hbg: var(--ink);  --b-hfg: var(--surface-panel); }
+  .ui-button.-black { --b-bg: var(--ink);           --b-fg: var(--surface-panel); --b-hbg: var(--lime); --b-hfg: var(--lime-ink); }
+  .ui-button.-white { --b-bg: var(--surface-panel); --b-fg: var(--ink);           --b-hbg: var(--ink);  --b-hfg: var(--surface-panel); }
+  .ui-button .btn-inner {
+    position: relative; z-index: 0;
+    display: flex; align-items: center; justify-content: center; gap: .5rem;
+    height: var(--button-height); padding: 0 1rem;
+    background: var(--b-bg); color: var(--b-fg);
+    transition: background-color .4s var(--ease-out-swift), color .4s var(--ease-out-swift);
+  }
+  .ui-button .btn-inner::before, .ui-button .btn-inner::after {
+    content: ''; position: absolute; top: 0; height: 100%; width: var(--button-cap);
+    border-radius: var(--radius-round); background: var(--b-bg); z-index: -1;
+    transition: background-color .4s var(--ease-out-swift);
+  }
+  .ui-button .btn-inner::before { left: 0; transform: translateX(-50%); }
+  .ui-button .btn-inner::after { right: 0; transform: translateX(50%); }
+  .ui-button.is-icon .btn-inner { width: calc(var(--button-height) - .35rem); padding: 0; }
+  .ui-button .btn-inner svg { width: 16px; height: 16px; }
+  .ui-button .chars { display: inline-flex; overflow: hidden; height: 1.4em; line-height: 1.4em; align-items: flex-start; }
+  .ui-button .chars span { display: inline-block; text-shadow: 0 1.4em currentColor; white-space: pre; }
+  @media (hover: hover) {
+    .ui-button:hover, .ui-button:focus-visible { --b-bg: var(--b-hbg); --b-fg: var(--b-hfg); }
+    .ui-button:hover .chars span { animation: roll .4s var(--ease-in-out-power1) calc(var(--i) * 12ms); }
+  }
+  @keyframes roll { 0% { transform: none } 50% { transform: translate3d(0, -50%, 0) } 100% { transform: none } }
+  .text-link { display: inline-block; padding: 9.5px 0; }
+  .text-link:hover { color: var(--ink-muted); }
+
+  /* ---------- image placeholders ---------- */
+  .ph { position: relative; overflow: hidden; border-radius: var(--radius-print); background: var(--surface-stone); }
+  .ph::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 100%, rgba(26, 25, 21, .18), transparent 70%); }
+  .ph.-a { background: var(--ph-a); } .ph.-b { background: var(--ph-b); } .ph.-c { background: var(--ph-c); } .ph.-d { background: var(--ph-d); }
+  .ph.-e { background: var(--ph-e); } .ph.-f { background: var(--ph-f); } .ph.-g { background: var(--ph-g); } .ph.-h { background: var(--ph-h); }
+
+  /* =========================================================
+     NAV — the bottom dock
+     ========================================================= */
+  .dock {
+    position: fixed; left: 50%; bottom: var(--grid-margin); z-index: 50; transform: translateX(-50%);
+    display: flex; align-items: center; gap: var(--space-5);
+    height: var(--header-height); padding: 5.7px 14.25px;
+    background: var(--surface-panel);
+  }
+  .wordmark { font-size: 1.25rem; letter-spacing: -.04em; display: flex; align-items: center; gap: .4rem; }
+  .wordmark .mark { width: .9rem; height: .9rem; border-radius: var(--radius-round); border: 2px solid var(--ink); position: relative; }
+  .wordmark .mark::after { content: ''; position: absolute; width: .35rem; height: 2px; background: var(--ink); right: -.3rem; bottom: -.15rem; transform: rotate(45deg); }
+  .dock .links { display: flex; align-items: center; gap: var(--space-4); }
+  .corner { position: fixed; bottom: calc(var(--grid-margin) + var(--header-height) / 2); transform: translateY(50%); z-index: 40; }
+  .corner.-left { left: calc(var(--grid-margin) * 2); }
+  .corner.-right { right: var(--grid-margin); display: flex; align-items: center; gap: var(--space-3); }
+  @media (max-width: 767px) { .corner { display: none; } .dock { gap: var(--space-3); } }
+
+  /* =========================================================
+     HERO — scatter field
+     ========================================================= */
+  .hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; }
+  .scatter .ph { position: absolute; transition: transform 1.2s var(--ease-out-expo); }
+  .hero-copy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 2; width: min(92vw, 44rem); }
+  .hero-copy .t-mono { margin-bottom: var(--space-5); }
+  .hero-copy .t-h1 { background: var(--surface-paper); display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .1em; }
+  .label-card {
+    position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
+    background: var(--surface-panel); padding: .6rem; min-width: 11rem;
+    opacity: 0; transform: translate(14px, 14px) scale(.96);
+    transition: opacity .2s cubic-bezier(.25, .46, .45, .94), transform .2s cubic-bezier(.25, .46, .45, .94);
+  }
+  .label-card.is-on { opacity: 1; transform: translate(14px, 14px) scale(1); }
+  .label-card .t-mono { margin-bottom: .3rem; }
+  .cursor-dot { position: fixed; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: var(--radius-round); background: var(--lime); z-index: 61; pointer-events: none; transform: scale(0); transition: transform .3s var(--ease-out-swift); }
+  .cursor-dot.is-on { transform: scale(1); }
+
+  /* =========================================================
+     HALO CARD — the curator viewer
+     ========================================================= */
+  .halo {
+    display: grid; grid-template-columns: 17rem 1fr 15rem; min-height: 34rem;
+    background: var(--surface-panel);
+  }
+  .halo-list { padding: var(--space-5) var(--space-4); display: flex; flex-direction: column; justify-content: space-between; }
+  .halo-list ul { list-style: none; }
+  .halo-list li { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; cursor: pointer; }
+  .halo-list li .ph { width: 2rem; height: 2rem; flex: none; }
+  .halo-list li.is-on .name { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  .halo-list li:not(.is-on) { color: var(--ink-muted); }
+  .halo-stage { position: relative; overflow: hidden; }
+  .halo-stage .ph { position: absolute; inset: 0; border-radius: 0; }
+  .halo-stage .over { position: absolute; left: var(--space-5); bottom: var(--space-5); color: var(--ink-on-image); z-index: 2; }
+  .halo-stage .over .t-h2 { white-space: pre-line; }
+  .halo-stage .tag { position: absolute; right: var(--space-4); top: var(--space-4); z-index: 2; }
+  .halo-stage .label-static { position: absolute; left: 48%; top: 38%; background: var(--surface-panel); padding: .6rem; z-index: 2; min-width: 10rem; }
+  .halo-stage .label-static .t-mono { margin-bottom: .3rem; }
+  .halo-side { padding: var(--space-5) var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); border-left: 1px solid var(--hairline); }
+  .halo-side .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+  .halo-side .thumbs .ph { aspect-ratio: 1; }
+  .halo-side .meta { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem .5rem; }
+  .halo-side .meta p + p { margin-top: .3rem; }
+  .halo-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--hairline); }
+  @media (max-width: 1023px) {
+    .halo { grid-template-columns: 1fr; }
+    .halo-list { display: none; }
+    .halo-stage { min-height: 26rem; }
+    .halo-side { border-left: 0; border-top: 1px solid var(--hairline); }
+  }
+
+  /* =========================================================
+     MEGA STAT — lime poster
+     ========================================================= */
+  .poster { background: var(--surface-lime); color: var(--lime-ink); padding: var(--space-8) var(--grid-margin); overflow: hidden; }
+  .poster .words { display: flex; flex-direction: column; align-items: center; }
+  .poster .word { display: flex; justify-content: center; }
+  .poster .word span { display: inline-block; transform: translate3d(0, calc(var(--lift, 0) * var(--dir)), 0); transition: transform 1.4s var(--ease-out-expo); }
+  .poster .word span:nth-child(odd) { --dir: 1; }
+  .poster .word span:nth-child(even) { --dir: -1; }
+  .poster.is-loose .word span { --lift: 45%; }
+  .poster-foot { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--grid-gutter); margin-top: var(--space-7); align-items: end; }
+  .poster-foot .stat { grid-column: 1 / span 4; font-size: 5.5rem; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .poster-foot .copy { grid-column: 6 / span 5; }
+  .poster-foot .cta { grid-column: 11 / span 2; justify-self: end; }
+  @media (max-width: 1023px) {
+    .poster-foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
+    .poster-foot .cta { justify-self: auto; }
+  }
+
+  /* =========================================================
+     THREE STEPS
+     ========================================================= */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); }
+  .step { background: var(--surface-panel); padding: var(--space-5) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); min-height: 25rem; }
+  .step .ph { aspect-ratio: 4 / 3; }
+  .step .num { display: flex; justify-content: space-between; }
+  .step p.muted { margin-top: .5rem; }
+  .step .more { margin-top: auto; display: inline-flex; gap: .4rem; }
+  .step .more span { transition: transform .4s var(--ease-out-expo); }
+  .step .more:hover span { transform: translateX(.3rem); }
+  @media (max-width: 1023px) { .steps { grid-template-columns: 1fr; } }
+
+  /* =========================================================
+     STATS GRID
+     ========================================================= */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline-strong); }
+  .stats .cell { padding: var(--space-5) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-6); }
+  .stats .cell + .cell { border-left: 1px solid var(--hairline); }
+  .stats .num { font-size: 3rem; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .stats .num em { font-style: normal; color: var(--ink-muted); }
+  @media (max-width: 1023px) { .stats { grid-template-columns: 1fr 1fr; } .stats .cell:nth-child(3) { border-left: 0; } .stats .cell:nth-child(n+3) { border-top: 1px solid var(--hairline); } }
+
+  /* =========================================================
+     COLORS
+     ========================================================= */
+  .color-group + .color-group { margin-top: var(--space-6); }
+  .color-group > .t-mono { margin-bottom: var(--space-3); }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--grid-gutter); }
+  .swatch { background: var(--surface-panel); }
+  .swatch .chip { height: 7rem; border-bottom: 1px solid var(--hairline); }
+  .swatch .info { padding: .7rem .6rem .8rem; display: flex; flex-direction: column; gap: .35rem; }
+  .swatch .info .t-h4 { font-size: 1rem; }
+  @media (max-width: 1023px) { .swatches { grid-template-columns: 1fr 1fr; } }
+
+  /* =========================================================
+     TYPOGRAPHY
+     ========================================================= */
+  .pairing { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); margin-bottom: var(--space-7); }
+  .font-card { background: var(--surface-panel); padding: var(--space-5) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); min-height: 20rem; }
+  .font-card .big { font-size: 4.2rem; line-height: 1; letter-spacing: -.03em; }
+  .font-card .big.-display { font-family: var(--font-display); }
+  .font-card .big.-mono { font-family: var(--font-mono); font-size: 3.2rem; letter-spacing: 0; }
+  .font-card .glyphs { margin-top: auto; word-break: break-all; }
+  .type-sample { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--grid-gutter); padding: var(--space-5) 0; border-top: 1px solid var(--hairline); align-items: baseline; }
+  .type-sample .label { grid-column: 1 / span 3; }
+  .type-sample .sample { grid-column: 4 / span 9; }
+  .type-sample .spec { grid-column: 4 / span 9; margin-top: var(--space-3); }
+  .type-sample .sample.-display { font-family: var(--font-display); font-size: clamp(90px, 13vw, 250px); line-height: .9; letter-spacing: -.02em; }
+  @media (max-width: 1023px) { .pairing { grid-template-columns: 1fr; } .type-sample { display: block; } .type-sample .sample { margin-top: var(--space-3); } }
+
+  /* =========================================================
+     BUTTONS & PILLS
+     ========================================================= */
+  .button-showcase { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--grid-gutter); }
+  .btn-cell { background: var(--surface-panel); padding: var(--space-6) var(--space-4) var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-6); min-height: 12rem; }
+  .btn-cell.-paper { background: transparent; outline: 1px dashed var(--hairline-strong); outline-offset: -1px; }
+  .btn-cell.-lime { background: var(--surface-lime); }
+  .btn-cell .row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+  .btn-cell .t-mono.muted { margin-top: auto; }
+  .anatomy { margin-top: var(--grid-gutter); background: var(--surface-panel); padding: var(--space-6) var(--space-4); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: center; }
+  .anatomy-figure { display: flex; justify-content: center; }
+  .anatomy-figure .demo { position: relative; display: flex; height: 6rem; }
+  .anatomy-figure .demo .cap { width: 2.4rem; height: 100%; border-radius: var(--radius-round); background: var(--lime); outline: 1px dashed var(--ink); outline-offset: -1px; }
+  .anatomy-figure .demo .cap.-l { margin-right: -1.2rem; }
+  .anatomy-figure .demo .cap.-r { margin-left: -1.2rem; }
+  .anatomy-figure .demo .body { position: relative; z-index: 1; width: 13rem; background: var(--lime); display: grid; place-items: center; outline: 1px dashed var(--ink-muted); outline-offset: -1px; }
+  .anatomy ol { list-style: none; counter-reset: a; display: flex; flex-direction: column; gap: var(--space-3); }
+  .anatomy ol li { counter-increment: a; display: grid; grid-template-columns: 2rem 1fr; }
+  .anatomy ol li::before { content: '0' counter(a); font-family: var(--font-mono); font-size: .65rem; padding-top: .3rem; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-6); align-items: center; }
+  .tag-lime { display: inline-flex; }
+  .tag-meta p + p { margin-top: .3rem; }
+  .tag-error { color: var(--error); }
+  @media (max-width: 1023px) { .button-showcase { grid-template-columns: 1fr 1fr; } .anatomy { grid-template-columns: 1fr; } }
+
+  /* =========================================================
+     SHOWCASE — collection grid
+     ========================================================= */
+  .collection { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6) var(--grid-gutter); }
+  .product { display: flex; flex-direction: column; gap: .7rem; cursor: pointer; }
+  .product .ph { aspect-ratio: 4 / 5; }
+  .product:nth-child(4n+2) .ph { aspect-ratio: 1; }
+  .product:nth-child(4n+3) .ph { aspect-ratio: 5 / 6; }
+  .product .ph > i { position: absolute; inset: 0; transform: scale(1); transition: transform 1s var(--ease-out-expo); background: inherit; }
+  .product:hover .ph > i { transform: scale(1.04); }
+  .product .row { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+  @media (max-width: 1023px) { .collection { grid-template-columns: 1fr 1fr; } }
+
+  /* =========================================================
+     FEATURE CARDS
+     ========================================================= */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); }
+  .feature { background: var(--surface-panel); padding: var(--space-5) var(--space-4); min-height: 17rem; display: flex; flex-direction: column; gap: var(--space-4); }
+  .feature .icon { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: var(--surface-paper); }
+  .feature .icon svg { width: 18px; height: 18px; }
+  .feature .t-h4 { margin-top: auto; }
+  .feature p.muted { line-height: 1.2; }
+  @media (max-width: 1023px) { .features { grid-template-columns: 1fr; } }
+
+  /* =========================================================
+     PRICING
+     ========================================================= */
+  .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); }
+  .plan { background: var(--surface-panel); padding: var(--space-5) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); }
+  .plan.-featured { background: var(--surface-lime); }
+  .plan .price { display: flex; align-items: baseline; gap: .3rem; }
+  .plan .price .amt { font-size: 4rem; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .plan ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+  .plan li { display: grid; grid-template-columns: 1.2rem 1fr; }
+  .plan li::before { content: '+'; font-family: var(--font-mono); }
+  .plan .ui-button { margin-top: auto; align-self: flex-start; }
+  .plan .head { display: flex; justify-content: space-between; align-items: center; }
+  @media (max-width: 1023px) { .pricing { grid-template-columns: 1fr; } }
+
+  /* =========================================================
+     REVIEWS
+     ========================================================= */
+  .reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); }
+  .review { background: var(--surface-panel); padding: var(--space-5) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); min-height: 21rem; }
+  .review .q { font-family: var(--font-display); font-size: 4rem; line-height: .6; height: 1.6rem; }
+  .review .t-h4 { line-height: 1.2; }
+  .review .who { margin-top: auto; display: flex; align-items: center; gap: .7rem; }
+  .review .who .ph { width: 2.4rem; height: 2.4rem; border-radius: var(--radius-round); }
+  .review .who p + p { margin-top: .3rem; }
+  @media (max-width: 1023px) { .reviews { grid-template-columns: 1fr; } }
+
+  /* =========================================================
+     FORMS
+     ========================================================= */
+  .forms { display: grid; grid-template-columns: 1fr 1fr; gap: var(--grid-gutter); }
+  .form-cell { background: var(--surface-panel); padding: var(--space-6) var(--space-5) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .form-cell > .t-mono.muted { margin-top: var(--space-4); }
+  .field {
+    width: 100%; height: 62px; padding: 0 19px;
+    background: var(--surface-paper); color: var(--ink);
+    border: 1px solid transparent; border-radius: 0; outline: none;
+    font-family: var(--font-mono); font-size: .65rem; letter-spacing: .03em; text-transform: uppercase;
+    transition: border-color .4s var(--ease-out-power2);
+  }
+  .field::placeholder { color: var(--ink-muted); }
+  .field:focus, .field.is-focus { border-color: var(--ink); }
+  textarea.field { height: 9rem; padding: 19px; resize: none; line-height: 1.4; }
+  .error-line { color: var(--error); }
+  .inline-form { display: flex; align-items: center; gap: .3rem; }
+  .inline-form .field { flex: 1; }
+  .modal-demo { margin-top: var(--space-4); }
+  .scrim { position: fixed; inset: 0; z-index: 80; background: var(--surface-stone); opacity: 0; pointer-events: none; transition: opacity .4s var(--ease-out-power2); }
+  .scrim.is-on { opacity: 1; pointer-events: auto; }
+  .modal {
+    position: fixed; left: 50%; top: 50%; z-index: 81; width: min(26rem, 92vw);
+    background: var(--surface-panel); padding: 3.5rem 1.75rem 1rem;
+    transform: translate(-50%, -50%); clip-path: inset(0 0 100% 0); pointer-events: none;
+    transition: clip-path .6s var(--ease-out-power2);
+  }
+  .modal.is-on { clip-path: inset(0 0 0 0); pointer-events: auto; }
+  .modal .close { position: absolute; right: .6rem; top: .6rem; }
+  .modal .t-h3 { margin-bottom: var(--space-5); }
+  .modal form { display: flex; flex-direction: column; gap: .5rem; }
+  .modal .actions { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-4); }
+  @media (max-width: 1023px) { .forms { grid-template-columns: 1fr; } }
+
+  /* =========================================================
+     SPACING / RADIUS / ELEVATION
+     ========================================================= */
+  .spacing-row { display: grid; grid-template-columns: 6rem 5rem 1fr; align-items: center; gap: var(--grid-gutter); padding: .55rem 0; border-top: 1px solid var(--hairline); }
+  .spacing-row .bar { height: 1.2rem; background: var(--lime); }
+  .radius-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); }
+  .radius-item { background: var(--surface-panel); padding: var(--space-5) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); }
+  .radius-item .shape { height: 10rem; background: var(--surface-paper); display: grid; place-items: center; }
+  .radius-item .shape .box { width: 9rem; height: 6rem; background: var(--ink); }
+  .radius-item .shape .box.-print { border-radius: var(--radius-print); background: var(--ph-a); }
+  .radius-item .shape .dot { width: 5rem; height: 5rem; border-radius: var(--radius-round); background: var(--lime); }
+  .elevation { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); }
+  .elev { position: relative; min-height: 14rem; padding: var(--space-4); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .elev.-l0 { background: var(--surface-paper); outline: 1px dashed var(--hairline-strong); outline-offset: -1px; }
+  .elev.-l1 { background: var(--surface-paper); outline: 1px dashed var(--hairline-strong); outline-offset: -1px; }
+  .elev.-l1 .ph { position: absolute; right: var(--space-4); top: var(--space-4); width: 7rem; height: 8.5rem; }
+  .elev.-l2 { background: var(--surface-panel); }
+  .elev.-l3 { background: var(--surface-lime); }
+  .elev.-l4 { background: var(--surface-stone); }
+  .elev.-l5 { background: var(--surface-stone); }
+  .elev.-l5 .panel { position: absolute; right: var(--space-4); top: var(--space-4); width: 55%; height: 62%; background: var(--surface-panel); animation: wipe 2.4s var(--ease-out-power2) infinite alternate; }
+  @keyframes wipe { 0%, 15% { clip-path: inset(0 0 100% 0) } 60%, 100% { clip-path: inset(0 0 0 0) } }
+  .elev .t-mono.muted { margin-top: .3rem; }
+  @media (max-width: 1023px) { .radius-grid, .elevation { grid-template-columns: 1fr; } }
+
+  /* =========================================================
+     CTA + FOOTER
+     ========================================================= */
+  .cta { background: var(--surface-lime); padding: var(--space-9) var(--grid-margin) var(--space-8); text-align: center; }
+  .cta .t-display { line-height: .9; }
+  .cta .t-h2 { max-width: 16em; margin: var(--space-6) auto var(--space-6); }
+  .cta .row { display: inline-flex; gap: var(--space-4); align-items: center; }
+  .footer { padding: var(--space-8) var(--grid-margin) calc(var(--header-height) + var(--space-7)); }
+  .footer .cols { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--grid-gutter); row-gap: var(--space-6); }
+  .footer .brand { grid-column: 1 / span 4; }
+  .footer .brand .t-h4 { margin-top: var(--space-4); max-width: 14em; }
+  .footer .col { grid-column: span 2; display: flex; flex-direction: column; gap: .45rem; }
+  .footer .col .t-mono { margin-bottom: .6rem; }
+  .footer .col a:hover { color: var(--ink-muted); }
+  .footer .base { display: flex; justify-content: space-between; margin-top: var(--space-8); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
+  .footer .giant { font-family: var(--font-display); font-size: clamp(90px, 18vw, 280px); line-height: .8; letter-spacing: -.04em; margin-top: var(--space-7); white-space: nowrap; }
+  @media (max-width: 1023px) { .footer .brand { grid-column: 1 / -1; } .footer .col { grid-column: span 6; } }
+  @media (max-width: 767px) { .section { padding-top: var(--space-8); padding-bottom: var(--space-8); } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="dock" aria-label="Main">
+  <a href="#top" class="wordmark"><span class="mark" aria-hidden="true"></span>Loupelle</a>
+  <div class="links">
+    <a href="#forms" class="t-mono text-link js-open-modal">Login</a>
+    <a href="#cta" class="ui-button -lime"><span class="btn-inner t-mono"><span class="chars">Sign up</span></span></a>
+  </div>
+</nav>
+<p class="corner -left t-mono">Design system · v1.0</p>
+<div class="corner -right">
+  <span class="t-mono">Scroll</span>
+  <a href="#halo" class="ui-button -white is-icon" aria-label="Scroll down"><span class="btn-inner"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6l5 5 5-5"/></svg></span></a>
+</div>
+<div class="label-card js-label" aria-hidden="true"><p class="t-mono">Collection by</p><p class="js-label-name">Mira Okafor</p></div>
+<div class="cursor-dot js-dot" aria-hidden="true"></div>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="scatter js-scatter" aria-hidden="true">
+    <div class="ph -a" data-by="Mira Okafor"   style="left:4%;  top:9%;  width:9.5vw;  aspect-ratio:4/5"></div>
+    <div class="ph -g" data-by="Tobias Lund"   style="left:19%; top:3%;  width:7vw;    aspect-ratio:1"></div>
+    <div class="ph -c" data-by="Inès Varga"    style="left:37%; top:6%;  width:11vw;   aspect-ratio:4/3"></div>
+    <div class="ph -e" data-by="Kenji Arata"   style="left:62%; top:4%;  width:8vw;    aspect-ratio:4/5"></div>
+    <div class="ph -d" data-by="Sol Ferreira"  style="left:84%; top:8%;  width:10vw;   aspect-ratio:1"></div>
+    <div class="ph -f" data-by="Mira Okafor"   style="left:1%;  top:44%; width:7.5vw;  aspect-ratio:3/4"></div>
+    <div class="ph -h" data-by="Ada Lindqvist" style="left:13%; top:30%; width:6vw;    aspect-ratio:1"></div>
+    <div class="ph -b" data-by="Tobias Lund"   style="left:79%; top:34%; width:12vw;   aspect-ratio:5/6"></div>
+    <div class="ph -a" data-by="Kenji Arata"   style="left:93%; top:55%; width:6vw;    aspect-ratio:1"></div>
+    <div class="ph -c" data-by="Sol Ferreira"  style="left:8%;  top:70%; width:10vw;   aspect-ratio:4/3"></div>
+    <div class="ph -g" data-by="Inès Varga"    style="left:27%; top:78%; width:6.5vw;  aspect-ratio:4/5"></div>
+    <div class="ph -d" data-by="Ada Lindqvist" style="left:44%; top:83%; width:5vw;    aspect-ratio:1"></div>
+    <div class="ph -h" data-by="Mira Okafor"   style="left:60%; top:74%; width:9vw;    aspect-ratio:4/5"></div>
+    <div class="ph -e" data-by="Tobias Lund"   style="left:74%; top:79%; width:6vw;    aspect-ratio:3/4"></div>
+    <div class="ph -f" data-by="Kenji Arata"   style="left:28%; top:44%; width:4.5vw;  aspect-ratio:1"></div>
+    <div class="ph -b" data-by="Sol Ferreira"  style="left:66%; top:40%; width:5vw;    aspect-ratio:4/5"></div>
+  </div>
+  <div class="hero-copy">
+    <p class="t-mono">An index of good taste</p>
+    <h1 class="t-h1">Things worth keeping, picked by people worth trusting</h1>
+  </div>
+</header>
+
+<main>
+
+<!-- HALO CARD -->
+<section class="section" id="halo">
+  <div class="sec-head">
+    <p class="t-mono">01 · Signature</p>
+    <h2 class="t-h2">The collection viewer</h2>
+    <p class="lede muted">The system's centrepiece: one curator, one full-bleed picture, a white label card and a mono index. No frame, no shadow, square corners.</p>
+  </div>
+  <div class="halo js-halo">
+    <aside class="halo-list">
+      <div>
+        <p class="t-mono" style="margin-bottom:.9rem">Curators</p>
+        <ul>
+          <li class="is-on" data-i="0"><span class="ph -c"></span><span class="name">Inès Varga</span></li>
+          <li data-i="1"><span class="ph -g"></span><span class="name">Tobias Lund</span></li>
+          <li data-i="2"><span class="ph -d"></span><span class="name">Sol Ferreira</span></li>
+          <li data-i="3"><span class="ph -e"></span><span class="name">Kenji Arata</span></li>
+          <li data-i="4"><span class="ph -h"></span><span class="name">Ada Lindqvist</span></li>
+        </ul>
+      </div>
+      <p class="t-mono muted">5 of 214 curators</p>
+    </aside>
+    <div class="halo-stage">
+      <div class="ph -c js-halo-img"></div>
+      <span class="ui-button -lime tag"><span class="btn-inner t-mono"><span class="chars">New</span></span></span>
+      <div class="label-static"><p class="t-mono">Collection by</p><p class="js-halo-name">Inès Varga</p></div>
+      <div class="over">
+        <p class="t-mono" style="margin-bottom:.6rem">Food · Ceramics · Travel</p>
+        <p class="t-h2 js-halo-title">Market Mornings</p>
+      </div>
+    </div>
+    <aside class="halo-side">
+      <div class="meta">
+        <div><p class="t-mono">Items</p><p class="t-mono muted">48</p></div>
+        <div><p class="t-mono">Followers</p><p class="t-mono muted">3.2K</p></div>
+        <div><p class="t-mono">Since</p><p class="t-mono muted">2024</p></div>
+        <div><p class="t-mono">Based in</p><p class="t-mono muted">Lisbon</p></div>
+      </div>
+      <p class="t-body">Early stalls, hand-thrown bowls and the cafés that open before the fish market does.</p>
+      <div class="thumbs"><span class="ph -f"></span><span class="ph -a"></span><span class="ph -h"></span><span class="ph -d"></span><span class="ph -b"></span><span class="ph -c"></span></div>
+      <a href="#showcase" class="ui-button -black" style="align-self:flex-start"><span class="btn-inner t-mono"><span class="chars">Follow</span></span></a>
+    </aside>
+    <div class="halo-foot">
+      <span class="t-mono muted">Collection 03 / 12</span>
+      <span class="t-mono">← Prev · Next →</span>
+    </div>
+  </div>
+</section>
+
+<!-- MEGA STAT -->
+<section class="poster is-loose js-poster" id="poster" aria-label="Brand poster">
+  <div class="words t-display" aria-hidden="true">
+    <div class="word"><span>K</span><span>e</span><span>e</span><span>p</span></div>
+    <div class="word"><span>w</span><span>h</span><span>a</span><span>t</span></div>
+    <div class="word"><span>y</span><span>o</span><span>u</span></div>
+    <div class="word"><span>l</span><span>o</span><span>v</span><span>e</span></div>
+  </div>
+  <div class="poster-foot">
+    <p class="stat">12,480</p>
+    <p class="copy t-h4">Collections started this year. Each one named, kept and shared by a real person rather than ranked by a feed.</p>
+    <a href="#cta" class="ui-button -black cta"><span class="btn-inner t-mono"><span class="chars">Start one</span></span></a>
+  </div>
+</section>
+
+<!-- THREE STEPS -->
+<section class="section" id="steps">
+  <div class="sec-head">
+    <p class="t-mono">02 · How it works</p>
+    <h2 class="t-h2">Find it, keep it, pass it on</h2>
+  </div>
+  <div class="steps">
+    <article class="step">
+      <div class="num"><span class="t-mono">Step 01</span><span class="t-mono muted">Find</span></div>
+      <div class="ph -b"></div>
+      <div><h3 class="t-h4">Save from anywhere</h3><p class="muted">Drop in a link, a photo or a place. Loupelle pulls the picture and the name.</p></div>
+      <a href="#features" class="t-mono more">Read more <span>→</span></a>
+    </article>
+    <article class="step">
+      <div class="num"><span class="t-mono">Step 02</span><span class="t-mono muted">Keep</span></div>
+      <div class="ph -f"></div>
+      <div><h3 class="t-h4">Arrange it like a wall</h3><p class="muted">Collections are boards, not lists. Size things by how much they matter.</p></div>
+      <a href="#features" class="t-mono more">Read more <span>→</span></a>
+    </article>
+    <article class="step">
+      <div class="num"><span class="t-mono">Step 03</span><span class="t-mono muted">Share</span></div>
+      <div class="ph -h"></div>
+      <div><h3 class="t-h4">Follow people, not trends</h3><p class="muted">Every pick has a person behind it. Follow the ones whose taste you trust.</p></div>
+      <a href="#features" class="t-mono more">Read more <span>→</span></a>
+    </article>
+  </div>
+</section>
+
+<!-- STATS GRID -->
+<section class="section" id="stats">
+  <div class="stats">
+    <div class="cell"><span class="t-mono">Curators</span><span class="num">214</span></div>
+    <div class="cell"><span class="t-mono">Collections</span><span class="num">12.4<em>K</em></span></div>
+    <div class="cell"><span class="t-mono">Items kept</span><span class="num">380<em>K</em></span></div>
+    <div class="cell"><span class="t-mono">Cities</span><span class="num">61</span></div>
+  </div>
+</section>
+
+<!-- COLORS -->
+<section class="section" id="colors">
+  <div class="sec-head">
+    <p class="t-mono">03 · Colour</p>
+    <h2 class="t-h2">Paper, ink and one lime</h2>
+    <p class="lede muted">Audited values. The photographs supply the colour; the interface stays out of the way.</p>
+  </div>
+  <div class="color-group">
+    <p class="t-mono">// surfaces</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:var(--surface-paper)"></div><div class="info"><p class="t-h4">Paper</p><p class="t-mono muted">#F4F3F0 · surface-paper</p><p class="t-mono muted">Page canvas</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--surface-panel)"></div><div class="info"><p class="t-h4">Panel</p><p class="t-mono muted">#FFFFFF · surface-panel</p><p class="t-mono muted">Dock, modal, cards</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--surface-stone)"></div><div class="info"><p class="t-h4">Stone</p><p class="t-mono muted">#CFCDC7 · surface-stone</p><p class="t-mono muted">Scrim, placeholder</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--surface-lime)"></div><div class="info"><p class="t-h4">Lime flood</p><p class="t-mono muted">#E3F794 · surface-lime</p><p class="t-mono muted">Poster sections</p></div></div>
+    </div>
+  </div>
+  <div class="color-group">
+    <p class="t-mono">// text · ink</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:var(--ink)"></div><div class="info"><p class="t-h4">Ink</p><p class="t-mono muted">#1A1915 · ink</p><p class="t-mono muted">All text, black button</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--ink-muted)"></div><div class="info"><p class="t-h4">Muted</p><p class="t-mono muted">#82868E · ink-muted</p><p class="t-mono muted">Second lines</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--ph-e)"><span class="t-h4" style="display:block;padding:.7rem .6rem;color:var(--ink-on-image)">Aa</span></div><div class="info"><p class="t-h4">On image</p><p class="t-mono muted">#FFFFFF · ink-on-image</p><p class="t-mono muted">Text over photos</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--hairline)"></div><div class="info"><p class="t-h4">Hairline</p><p class="t-mono muted">ink @ 12% · hairline</p><p class="t-mono muted">Rare dividers</p></div></div>
+    </div>
+  </div>
+  <div class="color-group">
+    <p class="t-mono">// brand pops</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:var(--lime)"></div><div class="info"><p class="t-h4">Lime</p><p class="t-mono muted">#E3F794 · lime</p><p class="t-mono muted">Primary CTA, cursor</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--lime);display:grid;place-items:center"><span class="t-mono" style="color:var(--lime-ink)">Sign up</span></div><div class="info"><p class="t-h4">On lime</p><p class="t-mono muted">#1A1915 · lime-ink</p><p class="t-mono muted">Always ink, never white</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--ink);display:grid;place-items:center"><span class="t-mono" style="color:var(--lime)">Hover swap</span></div><div class="info"><p class="t-h4">Hover</p><p class="t-mono muted">lime ↔ ink</p><p class="t-mono muted">The two trade places</p></div></div>
+      <div class="swatch"><div class="chip" style="background:var(--surface-panel);display:grid;place-items:center"><span class="t-mono" style="color:var(--error)">Hmm, not found</span></div><div class="info"><p class="t-h4">Error</p><p class="t-mono muted">#D80000 · error</p><p class="t-mono muted">Form text only</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPOGRAPHY -->
+<section class="section" id="type">
+  <div class="sec-head">
+    <p class="t-mono">04 · Typography</p>
+    <h2 class="t-h2">One sans at one weight, a mono for the interface, and a poster face</h2>
+  </div>
+  <div class="pairing">
+    <div class="font-card">
+      <p class="t-mono">Sans · Inter Tight (stand-in)</p>
+      <p class="big">Aa</p>
+      <p class="t-body">Headline, body and captions. Weight 400 only, −0.02em tracking, line height 1.15.</p>
+      <p class="t-mono muted glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
+    </div>
+    <div class="font-card">
+      <p class="t-mono">Display · Urbanist (stand-in)</p>
+      <p class="big -display">Aa</p>
+      <p class="t-body">Geometric poster face. One word per screen, 250px, letter-split, on lime.</p>
+      <p class="t-mono muted glyphs">keep what you love</p>
+    </div>
+    <div class="font-card">
+      <p class="t-mono">Mono · DM Mono (exact)</p>
+      <p class="big -mono">Aa</p>
+      <p class="t-body">Every button, label, meta line and input. Uppercase, 12.35px, +0.03em.</p>
+      <p class="t-mono muted glyphs">Currently in beta · Project 04 · 2026</p>
+    </div>
+  </div>
+  <div class="type-sample">
+    <p class="t-mono label">// display · poster</p>
+    <p class="sample -display">taste</p>
+    <p class="t-mono muted spec">display · 250px · 400 · −0.38px · lh 1.0 · letter-split</p>
+  </div>
+  <div class="type-sample">
+    <p class="t-mono label">// h1 · statement</p>
+    <p class="sample t-h1">Things worth keeping, picked by people worth trusting</p>
+    <p class="t-mono muted spec">sans · 57px · 400 · −0.38px · lh 65.55px (audited)</p>
+  </div>
+  <div class="type-sample">
+    <p class="t-mono label">// h3 · dialog title</p>
+    <p class="sample t-h3">Sign in to your account</p>
+    <p class="t-mono muted spec">sans · 36.66px · 400 · −0.38px · lh 40.33px (audited)</p>
+  </div>
+  <div class="type-sample">
+    <p class="t-mono label">// h4 · card title</p>
+    <p class="sample t-h4">Inès Varga</p>
+    <p class="t-mono muted spec">sans · 22.8px · 400 · −0.38px · lh 23.94px (audited)</p>
+  </div>
+  <div class="type-sample">
+    <p class="t-mono label">// body · title + muted</p>
+    <p class="sample t-body">Market Mornings <span class="muted">Early stalls, hand-thrown bowls and the cafés that open first.</span></p>
+    <p class="t-mono muted spec">sans · 19px · 400 · −0.38px · lh 21.85px · second line #82868E</p>
+  </div>
+  <div class="type-sample">
+    <p class="t-mono label">// mono · label</p>
+    <p class="sample t-mono">Collection by · Project 04 · Sport · Currently in beta</p>
+    <p class="t-mono muted spec">mono · 12.35px · 400 · +0.37px · uppercase · lh 1.1 (audited)</p>
+  </div>
+</section>
+
+<!-- BUTTONS & PILLS -->
+<section class="section" id="buttons">
+  <div class="sec-head">
+    <p class="t-mono">05 · Buttons</p>
+    <h2 class="t-h2">The stadium button</h2>
+    <p class="lede muted">A square block with two half-ellipse caps. Hover swaps the colours and rolls each letter up and back.</p>
+  </div>
+  <div class="button-showcase">
+    <div class="btn-cell -paper">
+      <div class="row"><a href="#cta" class="ui-button -lime"><span class="btn-inner t-mono"><span class="chars">Sign up</span></span></a></div>
+      <p class="t-mono muted">Lime · primary · hover → ink</p>
+    </div>
+    <div class="btn-cell">
+      <div class="row"><a href="#forms" class="ui-button -black"><span class="btn-inner t-mono"><span class="chars">Continue</span></span></a></div>
+      <p class="t-mono muted">Black · in panels · hover → lime</p>
+    </div>
+    <div class="btn-cell -paper">
+      <div class="row">
+        <a href="#top" class="ui-button -white"><span class="btn-inner t-mono"><span class="chars">View all</span></span></a>
+        <a href="#top" class="ui-button -white is-icon" aria-label="Next"><span class="btn-inner"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg></span></a>
+      </div>
+      <p class="t-mono muted">White · on paper · + icon</p>
+    </div>
+    <div class="btn-cell -lime">
+      <div class="row">
+        <a href="#cta" class="ui-button -black"><span class="btn-inner t-mono"><span class="chars">Join</span></span></a>
+        <a href="#forms" class="t-mono text-link">Login</a>
+      </div>
+      <p class="t-mono muted" style="color:var(--lime-ink)">On lime · black + text link</p>
+    </div>
+  </div>
+  <div class="anatomy">
+    <div class="anatomy-figure">
+      <div class="demo"><span class="cap -l"></span><span class="body t-mono">Btn-inner</span><span class="cap -r"></span></div>
+    </div>
+    <ol>
+      <li><p><span class="t-h4">Body</span><br><span class="muted">Square block, 50px tall, 19px side padding, no radius.</span></p></li>
+      <li><p><span class="t-h4">Caps</span><br><span class="muted"><code class="t-mono">::before</code> / <code class="t-mono">::after</code>: 13.3px wide, 100% radius, pushed 50% outward.</span></p></li>
+      <li><p><span class="t-h4">Label</span><br><span class="muted">DM Mono 12.35px uppercase. Each letter rolls with a 12ms stagger on hover.</span></p></li>
+    </ol>
+  </div>
+  <div class="pill-row">
+    <span class="ui-button -lime tag-lime"><span class="btn-inner t-mono"><span class="chars">New</span></span></span>
+    <span class="t-mono">Eyebrow · Selected work</span>
+    <span class="t-mono tag-meta"><p>Project 04</p><p class="muted">2026</p></span>
+    <span class="t-mono tag-meta"><p>Sport</p><p class="muted">Curation · Art direction</p></span>
+    <span class="t-mono tag-error">Hmm, no account found</span>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="section" id="showcase">
+  <div class="sec-head">
+    <p class="t-mono">06 · Showcase</p>
+    <h2 class="t-h2">A collection, as it appears</h2>
+    <p class="lede muted">Titles at 22.8px, a mono tag for the maker. Pictures at 2px corners, mixed ratios, gentle zoom on hover.</p>
+  </div>
+  <div class="collection">
+    <a class="product" href="#showcase"><div class="ph -a"><i></i></div><div class="row"><p class="t-h4">Field Notebook</p><span class="t-mono muted">Paperline</span></div></a>
+    <a class="product" href="#showcase"><div class="ph -g"><i></i></div><div class="row"><p class="t-h4">Wool Watch Cap</p><span class="t-mono muted">North Row</span></div></a>
+    <a class="product" href="#showcase"><div class="ph -c"><i></i></div><div class="row"><p class="t-h4">Clay Pour-Over</p><span class="t-mono muted">Studio Ume</span></div></a>
+    <a class="product" href="#showcase"><div class="ph -d"><i></i></div><div class="row"><p class="t-h4">Trail Runner 2</p><span class="t-mono muted">Ostra</span></div></a>
+    <a class="product" href="#showcase"><div class="ph -f"><i></i></div><div class="row"><p class="t-h4">Linen Overshirt</p><span class="t-mono muted">Halden</span></div></a>
+    <a class="product" href="#showcase"><div class="ph -e"><i></i></div><div class="row"><p class="t-h4">Desk Radio</p><span class="t-mono muted">Kiln Audio</span></div></a>
+    <a class="product" href="#showcase"><div class="ph -h"><i></i></div><div class="row"><p class="t-h4">Rose Hip Jam</p><span class="t-mono muted">Fjell Pantry</span></div></a>
+    <a class="product" href="#showcase"><div class="ph -b"><i></i></div><div class="row"><p class="t-h4">Rain Shell</p><span class="t-mono muted">Kesto</span></div></a>
+  </div>
+</section>
+
+<!-- FEATURE CARDS -->
+<section class="section" id="features">
+  <div class="sec-head">
+    <p class="t-mono">07 · Features</p>
+    <h2 class="t-h2">Built for keeping, not for scrolling</h2>
+  </div>
+  <div class="features">
+    <article class="feature"><span class="icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="6" height="7"/><rect x="10" y="2" width="6" height="4"/><rect x="2" y="11" width="6" height="5"/><rect x="10" y="8" width="6" height="8"/></svg></span><h3 class="t-h4">Boards, not feeds</h3><p class="muted">Arrange picks freely. Size and position carry meaning, so a collection reads like a wall.</p></article>
+    <article class="feature"><span class="icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="9" cy="6" r="3"/><path d="M3 16c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/></svg></span><h3 class="t-h4">A person behind every pick</h3><p class="muted">Each item is signed. You follow curators, and the white label card always says who chose it.</p></article>
+    <article class="feature"><span class="icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 9h12M9 3v12"/></svg></span><h3 class="t-h4">Save from anywhere</h3><p class="muted">Paste a link or share from your phone. The picture and the maker's name come with it.</p></article>
+    <article class="feature"><span class="icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 9s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="9" cy="9" r="2"/></svg></span><h3 class="t-h4">Quiet by design</h3><p class="muted">No likes counter, no trending tab. Collections are found through people and places.</p></article>
+    <article class="feature"><span class="icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 2l2 5h5l-4 3 1.5 5L9 12l-4.5 3L6 10 2 7h5z"/></svg></span><h3 class="t-h4">Notes on every item</h3><p class="muted">A line on why it made the cut. Short, written by the curator and shown under the picture.</p></article>
+    <article class="feature"><span class="icon"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 14L14 4M7 4h7v7"/></svg></span><h3 class="t-h4">Share a single link</h3><p class="muted">Every collection has its own address, which opens straight onto the board.</p></article>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="sec-head">
+    <p class="t-mono">08 · Pricing</p>
+    <h2 class="t-h2">Free to follow, simple to curate</h2>
+  </div>
+  <div class="pricing">
+    <article class="plan">
+      <div class="head"><span class="t-mono">Follower</span><span class="t-mono muted">Free</span></div>
+      <div class="price"><span class="amt">€0</span><span class="t-mono muted">/ month</span></div>
+      <p class="muted">Follow curators and save picks into one private board.</p>
+      <ul class="t-body"><li>Unlimited following</li><li>One private board</li><li>Weekly digest</li></ul>
+      <a href="#cta" class="ui-button -white" style="outline:1px solid var(--hairline-strong);outline-offset:-1px"><span class="btn-inner t-mono"><span class="chars">Start free</span></span></a>
+    </article>
+    <article class="plan -featured">
+      <div class="head"><span class="t-mono">Curator</span><span class="ui-button -black"><span class="btn-inner t-mono"><span class="chars">Popular</span></span></span></div>
+      <div class="price"><span class="amt">€6</span><span class="t-mono">/ month</span></div>
+      <p>Public collections with your name on them, notes and a profile page.</p>
+      <ul class="t-body"><li>Unlimited public boards</li><li>Notes on every item</li><li>Custom profile link</li><li>Follower insights</li></ul>
+      <a href="#cta" class="ui-button -black"><span class="btn-inner t-mono"><span class="chars">Become a curator</span></span></a>
+    </article>
+    <article class="plan">
+      <div class="head"><span class="t-mono">Studio</span><span class="t-mono muted">Teams</span></div>
+      <div class="price"><span class="amt">€24</span><span class="t-mono muted">/ month</span></div>
+      <p class="muted">Shared boards for shops, studios and editors who curate together.</p>
+      <ul class="t-body"><li>Up to 10 seats</li><li>Shared boards</li><li>Embed on your site</li></ul>
+      <a href="#cta" class="ui-button -lime"><span class="btn-inner t-mono"><span class="chars">Talk to us</span></span></a>
+    </article>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section" id="reviews">
+  <div class="sec-head">
+    <p class="t-mono">09 · Reviews</p>
+    <h2 class="t-h2">What curators say</h2>
+  </div>
+  <div class="reviews">
+    <article class="review"><span class="q">“</span><p class="t-h4">It finally feels like a shelf I'd want people to look at, not another feed to keep up with.</p><div class="who"><span class="ph -c"></span><div><p>Inès Varga</p><p class="t-mono muted">Food · Lisbon</p></div></div></article>
+    <article class="review"><span class="q">“</span><p class="t-h4">My followers trust the list because they know exactly who made it and why.</p><div class="who"><span class="ph -g"></span><div><p>Tobias Lund</p><p class="t-mono muted">Design · Copenhagen</p></div></div></article>
+    <article class="review"><span class="q">“</span><p class="t-h4">The pictures do the talking. The interface just stays out of the way.</p><div class="who"><span class="ph -e"></span><div><p>Kenji Arata</p><p class="t-mono muted">Audio · Osaka</p></div></div></article>
+  </div>
+</section>
+
+<!-- FORMS -->
+<section class="section" id="forms">
+  <div class="sec-head">
+    <p class="t-mono">10 · Forms</p>
+    <h2 class="t-h2">Mono fields on paper, inside white panels</h2>
+    <p class="lede muted">62px tall, no border until focus, uppercase mono text. Errors talk like a person.</p>
+  </div>
+  <div class="forms">
+    <div class="form-cell">
+      <p class="t-mono">// text input · default</p>
+      <input class="field" type="text" placeholder="Your email">
+      <p class="t-mono muted">bg paper · border transparent · 62px</p>
+    </div>
+    <div class="form-cell">
+      <p class="t-mono">// text input · focus + error</p>
+      <input class="field is-focus" type="text" value="mira@example" aria-invalid="true">
+      <p class="t-mono error-line">Hmm, no account found</p>
+    </div>
+    <div class="form-cell">
+      <p class="t-mono">// textarea · note on an item</p>
+      <textarea class="field" placeholder="Why did it make the cut?"></textarea>
+    </div>
+    <div class="form-cell">
+      <p class="t-mono">// waitlist · input + stadium</p>
+      <div class="inline-form">
+        <input class="field" type="email" placeholder="Email address">
+        <button class="ui-button -black" type="button"><span class="btn-inner t-mono"><span class="chars">Join</span></span></button>
+      </div>
+      <div class="modal-demo"><button class="ui-button -lime js-open-modal" type="button"><span class="btn-inner t-mono"><span class="chars">Open sign-in modal</span></span></button></div>
+      <p class="t-mono muted">Stone scrim + clip-path wipe, .6s</p>
+    </div>
+  </div>
+</section>
+
+<!-- SPACING -->
+<section class="section" id="spacing">
+  <div class="sec-head">
+    <p class="t-mono">11 · Spacing</p>
+    <h2 class="t-h2">Fractions of the 19px root</h2>
+  </div>
+  <div class="spacing-list">
+    <div class="spacing-row"><span class="t-mono">space-1</span><span class="t-mono muted">5.7px</span><span class="bar" style="width:5.7px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-2</span><span class="t-mono muted">11.4px</span><span class="bar" style="width:11.4px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-3</span><span class="t-mono muted">14.25px</span><span class="bar" style="width:14.25px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-4</span><span class="t-mono muted">19px</span><span class="bar" style="width:19px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-5</span><span class="t-mono muted">28.5px</span><span class="bar" style="width:28.5px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-6</span><span class="t-mono muted">38px</span><span class="bar" style="width:38px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-7</span><span class="t-mono muted">66.5px</span><span class="bar" style="width:66.5px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-8</span><span class="t-mono muted">95px</span><span class="bar" style="width:95px"></span></div>
+    <div class="spacing-row"><span class="t-mono">space-9</span><span class="t-mono muted">152px</span><span class="bar" style="width:152px"></span></div>
+  </div>
+</section>
+
+<!-- RADIUS -->
+<section class="section" id="radius">
+  <div class="sec-head">
+    <p class="t-mono">12 · Radius</p>
+    <h2 class="t-h2">Square, with three exceptions</h2>
+  </div>
+  <div class="radius-grid">
+    <div class="radius-item"><div class="shape"><span class="box"></span></div><p class="t-mono">0</p><p class="t-mono muted">// buttons, panels, inputs, cards</p></div>
+    <div class="radius-item"><div class="shape"><span class="box -print"></span></div><p class="t-mono">2px</p><p class="t-mono muted">// photographs only</p></div>
+    <div class="radius-item"><div class="shape"><span class="dot"></span></div><p class="t-mono">100%</p><p class="t-mono muted">// cursor dot, stadium caps</p></div>
+  </div>
+</section>
+
+<!-- ELEVATION -->
+<section class="section" id="elevation">
+  <div class="sec-head">
+    <p class="t-mono">13 · Elevation</p>
+    <h2 class="t-h2">Depth without a single shadow</h2>
+    <p class="lede muted">The audit found no box-shadow and no backdrop blur. Things go on top by changing surface and moving into place.</p>
+  </div>
+  <div class="elevation">
+    <div class="elev -l0"><span class="t-mono">Level 0 · Paper</span><p class="t-mono muted">#F4F3F0 · canvas</p></div>
+    <div class="elev -l1"><span class="ph -d"></span><span class="t-mono">Level 1 · Print</span><p class="t-mono muted">photo · 2px · no shadow</p></div>
+    <div class="elev -l2"><span class="t-mono">Level 2 · Panel</span><p class="t-mono muted">#FFFFFF · dock, cards</p></div>
+    <div class="elev -l3"><span class="t-mono">Level 3 · Flood</span><p class="t-mono" style="margin-top:.3rem">#E3F794 · poster sections</p></div>
+    <div class="elev -l4"><span class="t-mono">Level 4 · Scrim</span><p class="t-mono muted">#CFCDC7 · behind modals</p></div>
+    <div class="elev -l5"><span class="panel"></span><span class="t-mono">Level 5 · Modal</span><p class="t-mono muted">white · clip-path wipe .6s</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <p class="t-display" aria-hidden="true">taste</p>
+  <h2 class="t-h2">Start a collection and put your name on it</h2>
+  <div class="row">
+    <a href="#top" class="ui-button -black"><span class="btn-inner t-mono"><span class="chars">Sign up</span></span></a>
+    <a href="#forms" class="t-mono text-link js-open-modal">Login</a>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="cols">
+    <div class="brand">
+      <a href="#top" class="wordmark"><span class="mark" aria-hidden="true"></span>Loupelle</a>
+      <p class="t-h4">An index of good taste, kept by real people.</p>
+    </div>
+    <div class="col"><p class="t-mono">Discover</p><a href="#halo">Curators</a><a href="#showcase">Collections</a><a href="#steps">Cities</a></div>
+    <div class="col"><p class="t-mono">Curate</p><a href="#pricing">Pricing</a><a href="#features">Features</a><a href="#forms">Waitlist</a></div>
+    <div class="col"><p class="t-mono">Company</p><a href="#top">About</a><a href="#top">Journal</a><a href="#top">Contact</a></div>
+    <div class="col"><p class="t-mono">Follow</p><a href="#top">Instagram</a><a href="#top">Newsletter</a><a href="#top">Credits</a></div>
+  </div>
+  <p class="giant" aria-hidden="true">Loupelle</p>
+  <div class="base"><span class="t-mono muted">© 2026 Loupelle</span><span class="t-mono muted">Terms · Privacy</span></div>
+</footer>
+
+<!-- sign-in modal (demo of level 4 + 5) -->
+<div class="scrim js-scrim"></div>
+<div class="modal js-modal" role="dialog" aria-modal="true" aria-label="Sign in">
+  <button class="ui-button -lime is-icon close js-close-modal" type="button" aria-label="Close"><span class="btn-inner"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4l8 8M12 4l-8 8"/></svg></span></button>
+  <h3 class="t-h3">Sign in to your account</h3>
+  <form onsubmit="return false">
+    <input class="field" type="email" placeholder="Email address">
+    <input class="field" type="password" placeholder="Password">
+    <div class="actions">
+      <a href="#forms" class="t-mono text-link">Forgot it?</a>
+      <button class="ui-button -black" type="submit"><span class="btn-inner t-mono"><span class="chars">Continue</span></span></button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // split every button label into letters for the hover roll
+  document.querySelectorAll('.ui-button .chars').forEach((el) => {
+    const t = el.textContent
+    el.innerHTML = [...t].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')
+  })
+
+  // scatter: drift away from the pointer, label card + lime dot follow it
+  const label = document.querySelector('.js-label')
+  const labelName = document.querySelector('.js-label-name')
+  const dot = document.querySelector('.js-dot')
+  const scatter = document.querySelector('.js-scatter')
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches
+  if (fine) {
+    addEventListener('pointermove', (e) => {
+      label.style.left = dot.style.left = e.clientX + 'px'
+      label.style.top = dot.style.top = e.clientY + 'px'
+      const ph = e.target.closest('.scatter .ph')
+      label.classList.toggle('is-on', !!ph)
+      if (ph) labelName.textContent = ph.dataset.by
+      dot.classList.toggle('is-on', !!e.target.closest('.js-scatter, .collection'))
+    }, { passive: true })
+    scatter.parentElement.addEventListener('pointermove', (e) => {
+      const r = scatter.parentElement.getBoundingClientRect()
+      const dx = (e.clientX - r.width / 2) / r.width, dy = (e.clientY - r.height / 2) / r.height
+      scatter.querySelectorAll('.ph').forEach((p, i) => {
+        const d = 10 + (i % 5) * 7
+        p.style.transform = `translate3d(${-dx * d}px, ${-dy * d}px, 0)`
+      })
+    })
+  }
+
+  // halo: switch curator
+  const halo = [
+    { cls: '-c', name: 'Inès Varga', title: 'Market Mornings' },
+    { cls: '-g', name: 'Tobias Lund', title: 'Blue Hour Objects' },
+    { cls: '-d', name: 'Sol Ferreira', title: 'Garden Tools That Last' },
+    { cls: '-e', name: 'Kenji Arata', title: 'Listening Bars' },
+    { cls: '-h', name: 'Ada Lindqvist', title: 'Pink Kitchens' },
+  ]
+  document.querySelectorAll('.halo-list li').forEach((li) => li.addEventListener('click', () => {
+    document.querySelectorAll('.halo-list li').forEach((x) => x.classList.toggle('is-on', x === li))
+    const h = halo[+li.dataset.i]
+    const img = document.querySelector('.js-halo-img')
+    img.className = 'ph ' + h.cls + ' js-halo-img'
+    document.querySelector('.js-halo-name').textContent = h.name
+    document.querySelector('.js-halo-title').textContent = h.title
+  }))
+
+  // poster: letters settle as the section comes into view
+  const poster = document.querySelector('.js-poster')
+  new IntersectionObserver(([e]) => poster.classList.toggle('is-loose', !e.isIntersecting), { threshold: 0.35 }).observe(poster)
+
+  // modal
+  const scrim = document.querySelector('.js-scrim'), modal = document.querySelector('.js-modal')
+  const setModal = (on) => { scrim.classList.toggle('is-on', on); modal.classList.toggle('is-on', on) }
+  document.querySelectorAll('.js-open-modal').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); setModal(true) }))
+  document.querySelector('.js-close-modal').addEventListener('click', () => setModal(false))
+  scrim.addEventListener('click', () => setModal(false))
+  addEventListener('keydown', (e) => e.key === 'Escape' && setModal(false))
+</script>
+</body>
+</html>

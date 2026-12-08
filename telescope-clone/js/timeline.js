@@ -1,8 +1,10 @@
 /* =========================================================
-   EXPERIENCE TIMELINE — three interactive versions
-   V1 Rail · pinned horizontal track, years drift with the cursor
-   V2 List · hover opens a role, a lime card follows the cursor
-   V3 Dial · scroll or drag a watch-dial arc; the role under the needle swaps in
+   EXPERIENCE TIMELINE — five versions; each one shows only the company, role and years
+   V1 Lens   · a giant year; the cursor's lens shows the company's logo behind it
+   V2 Trail  · moving the cursor stamps a trail of logos, the latest one names the role
+   V3 Dial   · watch-dial arc; scroll or drag, the company under the needle swaps in
+   V4 Drop   · logo, role and year bubbles fall in; drag and throw them, hover pairs them up
+   V5 Tunnel · scroll flies through the logos, the cursor steers the vanishing point
    ========================================================= */
 ;(() => {
   const $ = (s, el = document) => el.querySelector(s)
@@ -20,15 +22,21 @@
   gsap.registerPlugin(ScrollTrigger)
   $$('[data-icon]').forEach((el) => (el.innerHTML = window.ICONS[el.dataset.icon] || ''))
 
-  // PLACEHOLDER — roles, years and notes are stand-ins until the real experience is in
+  // PLACEHOLDER — companies, roles and years are stand-ins until the real experience is in.
+  // logo: wordmark file (k evens out the optical size) · mark: symbol + name set in type · neither: name in type
   const JOBS = [
-    { from: '2024', to: 'Now', role: 'Lead Product Designer', org: 'WPDeveloper', note: 'Design lead across BetterDocs, BetterShield and Templately: product UI, marketing sites and launch films.', tags: ['Product UI', 'Design systems', 'Motion'] },
-    { from: '2023', to: '2024', role: 'Product Designer', org: 'xCloud', note: 'Hosting dashboard, onboarding and the marketing site, shipped side by side with the dev team.', tags: ['Dashboard', 'Onboarding', 'Web'] },
-    { from: '2022', to: '2023', role: 'UI/UX Designer', org: 'Startise', note: 'Brand systems, logo motion and client sites, from first sketch to developer handoff.', tags: ['Brand', 'UI kits', 'Handoff'] },
-    { from: '2020', to: '2022', role: 'Web Designer', org: 'Freelance', note: 'Portfolio and small-business sites, designed in Figma and built in Webflow.', tags: ['Web', 'Webflow', 'Figma'] },
+    { co: 'WPDeveloper', logo: 'img/logos/wpdeveloper.svg', k: 0.82, from: '2024', to: 'Now', role: 'Lead Product Designer' },
+    { co: 'xCloud', logo: 'img/logos/xcloud.svg', k: 1.18, from: '2023', to: '2024', role: 'Product Designer' },
+    { co: 'Startise', mark: 'img/logos/startise.svg', from: '2022', to: '2023', role: 'UI/UX Designer' },
+    { co: 'Freelance', from: '2020', to: '2022', role: 'Web Designer' },
   ]
   const N = JOBS.length
-  const chips = (tags) => `<div class="chips t-mono">${tags.map((t) => `<span class="chip">${t}</span>`).join('')}</div>`
+  const logo = (j) => {
+    if (j.logo) return `<span class="lg" role="img" aria-label="${j.co}" style="--k:${j.k || 1}"><img src="${j.logo}" alt="" draggable="false"></span>`
+    if (j.mark) return `<span class="lg lg-lock" role="img" aria-label="${j.co}"><img src="${j.mark}" alt="" draggable="false"><span class="lg-word">${j.co}</span></span>`
+    return `<span class="lg lg-type">${j.co}</span>`
+  }
+  const years = (j) => `${j.from} — ${j.to}`
 
   /* ---------- smooth scroll ---------- */
   const lenis = new Lenis({ lerp: 0.1, smoothWheel: !reduced })
@@ -37,133 +45,136 @@
   gsap.ticker.lagSmoothing(0)
   window.__lenis = lenis
 
+  // swap one stacked set for another with a vertical roll (sets are absolutely stacked)
+  const roll = (sets, from, to) => {
+    const dir = from < 0 || to > from ? 1 : -1
+    if (from > -1) gsap.to(sets[from], { yPercent: -60 * dir, opacity: 0, duration: 0.5, ease: 'power3.in', overwrite: true })
+    gsap.fromTo(sets[to], { yPercent: 60 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, ease: 'expo.out', delay: from > -1 ? 0.15 : 0, overwrite: true })
+  }
+  // pinned-section snapping to the nearest step once scrolling stops (never pulls in from outside)
+  const snapper = (st, busy = () => false) => {
+    let t
+    return () => {
+      clearTimeout(t)
+      t = setTimeout(() => {
+        if (busy() || !st.isActive || st.progress <= 0 || st.progress >= 1) return
+        const i = Math.round(st.progress * (N - 1))
+        const y = st.start + (st.end - st.start) * (i / (N - 1))
+        if (Math.abs(y - scrollY) > 2) lenis.scrollTo(y, { duration: 0.6 })
+      }, 220)
+    }
+  }
+
   /* =========================================================
-     V1 · RAIL
+     V1 · LENS — giant year in stone; through the lime lens: the logo
      ========================================================= */
-  function initRail() {
+  function initLens() {
     const section = $('.js-tl1')
-    const track = $('.js-tl1-track')
-    const fill = $('.js-tl1-fill')
-    const stopsEl = $('.js-tl1-stops')
-    section.style.height = `${N * 90 + 60}lvh`
-    track.innerHTML = JOBS.map((j) => `
-      <article class="tl1-panel">
-        <p class="tl1-year" aria-hidden="true">${j.from}</p>
-        <div class="tl1-body">
-          <p class="tl1-meta t-mono"><span>${j.from} — ${j.to}</span><span>${j.org}</span></p>
-          <h3 class="tl1-role t-h2">${j.role}</h3>
-          <p class="tl1-note">${j.note}</p>
-          ${chips(j.tags)}
-        </div>
-      </article>`).join('')
-    stopsEl.innerHTML = JOBS.map((j, i) => `<li style="left:${(i / (N - 1)) * 100}%">${j.from}</li>`).join('')
-    const panels = $$('.tl1-panel', track)
-    const stops = $$('li', stopsEl)
-    const dist = () => panels[N - 1].offsetLeft - panels[0].offsetLeft
+    const sticky = $('.js-tl1-sticky')
+    const base = $('.js-tl1-base')
+    const lens = $('.js-tl1-lens')
+    const cap = $('.js-tl1-cap')
+    section.style.height = `${N * 70 + 60}lvh`
+    base.innerHTML = JOBS.map((j) => `<p class="tl1-yr">${j.from}</p>`).join('')
+    lens.innerHTML = JOBS.map((j) => `<div class="tl1-lg">${logo(j)}</div>`).join('')
+    cap.innerHTML = JOBS.map((j) => `<span class="tl1-c"><span>${j.role}</span><span class="t-mono">${years(j)}</span></span>`).join('')
+    const sets = [$$('.tl1-yr', base), $$('.tl1-lg', lens), $$('.tl1-c', cap)]
+    gsap.set(sets.flat(), { opacity: 0 })
+
     let cur = -1
-    const setOn = (i) => {
+    const show = (i) => {
       if (i === cur) return
+      sets.forEach((s) => roll(s, cur, i))
       cur = i
-      panels.forEach((p, k) => p.classList.toggle('is-on', k === i))
-      stops.forEach((s, k) => s.classList.toggle('is-on', k <= i))
     }
-    setOn(0)
+    show(0)
+    let snap = () => {}
     const st = ScrollTrigger.create({
-      trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
-      animation: gsap.timeline()
-        .fromTo(track, { x: 0 }, { x: () => -dist(), ease: 'none', duration: 1 }, 0)
-        .fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, 0),
-      onUpdate: (s) => setOn(Math.round(s.progress * (N - 1))),
+      trigger: section, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
+      onUpdate: (s) => { show(Math.round(s.progress * (N - 1))); snap() },
     })
-    stops.forEach((s, i) => s.addEventListener('click', () => lenis.scrollTo(st.start + (st.end - st.start) * (i / (N - 1)), { duration: 1.2 })))
+    snap = snapper(st)
 
-    // cursor: the giant years drift against the pointer, the copy follows it a little
+    // the lens: follows the pointer with a lag, swells while moving, rests in the middle
+    const L = { x: innerWidth / 2, y: innerHeight / 2, r: 0 }
+    const draw = () => { lens.style.clipPath = `circle(${L.r}px at ${L.x}px ${L.y}px)` }
+    const rest = () => (desk() ? innerWidth * 0.15 : innerWidth * 0.36)
+    gsap.to(L, { r: rest(), duration: 1.2, ease: 'expo.out', onUpdate: draw, scrollTrigger: { trigger: section, start: 'top 60%' } })
     if (fine) {
-      const years = $$('.tl1-year', track).map((el) => ({ x: gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3' }) }))
-      const bodies = $$('.tl1-body', track).map((el) => ({ x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1, ease: 'power3' }) }))
-      section.addEventListener('pointermove', (e) => {
-        const nx = (e.clientX / innerWidth - 0.5) * 2
-        const ny = (e.clientY / innerHeight - 0.5) * 2
-        years.forEach((q) => (q.x(nx * -46), q.y(ny * -22)))
-        bodies.forEach((q) => (q.x(nx * 12), q.y(ny * 8)))
+      let still
+      sticky.addEventListener('pointermove', (e) => {
+        const b = sticky.getBoundingClientRect()
+        gsap.to(L, { x: e.clientX - b.left, y: e.clientY - b.top, r: rest() * 1.12, duration: 0.7, ease: 'power3.out', overwrite: 'auto', onUpdate: draw })
+        clearTimeout(still)
+        still = setTimeout(() => gsap.to(L, { r: rest(), duration: 0.8, ease: 'power3.out', onUpdate: draw }), 160)
       })
-      section.addEventListener('pointerleave', () => [...years, ...bodies].forEach((q) => (q.x(0), q.y(0))))
+    } else {
+      // touch: the lens wanders across the year by itself
+      gsap.to(L, { x: () => innerWidth * 0.7, y: () => innerHeight * 0.38, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: draw })
+      gsap.fromTo(L, { x: innerWidth * 0.3 }, { x: innerWidth * 0.7, duration: 4.4, ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: draw })
     }
+    addEventListener('resize', draw)
   }
 
   /* =========================================================
-     V2 · LIST
+     V2 · TRAIL — the cursor stamps logos; the latest stamp names the role
      ========================================================= */
-  function initList() {
+  function initTrail() {
     const section = $('.js-tl2')
-    const rowsEl = $('.js-tl2-rows')
-    const float = $('.js-tl2-float')
-    const floatIn = $('.js-tl2-float-in')
-    rowsEl.innerHTML = JOBS.map((j, i) => `
-      <div class="tl2-row">
-        <button class="tl2-head" type="button" aria-expanded="false" aria-controls="tl2-more-${i}">
-          <span class="tl2-years t-mono">${j.from} — ${j.to}</span>
-          <span class="tl2-role">${j.role}</span>
-          <span class="tl2-org t-mono">${j.org}</span>
-          <span class="tl2-plus" aria-hidden="true"></span>
-        </button>
-        <div class="tl2-more" id="tl2-more-${i}"><div><p>${j.note}</p>${chips(j.tags)}</div></div>
-      </div>`).join('')
-    const rows = $$('.tl2-row', rowsEl)
+    const stage = $('.js-tl2-stage')
+    const cap = $('.js-tl2-cap')
+    cap.innerHTML = JOBS.map((j) => `<span class="tl2-c"><span class="tl2-role">${j.role}</span><span class="t-mono">${j.co} · ${years(j)}</span></span>`).join('')
+    const sets = $$('.tl2-c', cap)
+    gsap.set(sets, { opacity: 0 })
+    let cur = -1, n = 0
+    const name = (i) => { if (i !== cur) { roll(sets, cur, i); cur = i } }
+    name(0)
 
-    // the rules draw in from the left as the list arrives
-    gsap.fromTo(rows, { '--line': 0 }, {
-      '--line': 1, duration: 1, ease: 'expo.out', stagger: 0.1,
-      scrollTrigger: { trigger: rowsEl, start: 'top 80%', toggleActions: 'play none none reverse' },
+    const stamp = (x, y) => {
+      const i = n++ % N
+      const el = h('div', 'tl2-stamp', logo(JOBS[i]))
+      el.style.left = `${x}px`
+      el.style.top = `${y}px`
+      stage.appendChild(el)
+      gsap.timeline({ onComplete: () => el.remove() })
+        .fromTo(el, { scale: 0.3, rotation: gsap.utils.random(-14, 14), opacity: 1 }, { scale: 1, rotation: gsap.utils.random(-6, 6), duration: 0.5, ease: 'back.out(2)' })
+        .to(el, { scale: 0.6, opacity: 0, duration: 0.6, ease: 'power2.in' }, 0.9)
+      name(i)
+    }
+    // stamp every ~110px of pointer travel
+    let lx = null, ly = null, idle
+    const SPACING = () => (desk() ? 120 : 80)
+    const auto = gsap.timeline({ paused: true, repeat: -1 })
+    const at = (e) => { const b = section.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] }
+    section.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return
+      auto.pause()
+      const [x, y] = at(e)
+      if (lx === null || Math.hypot(x - lx, y - ly) > SPACING()) { stamp(x, y); lx = x; ly = y }
+      clearTimeout(idle)
+      idle = setTimeout(() => auto.play(), 2200)
     })
-    gsap.from($('.tl2-title', section), { yPercent: 30, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: section, start: 'top 75%', toggleActions: 'play none none reverse' } })
+    section.addEventListener('pointerdown', (e) => { const [x, y] = at(e); stamp(x, y) })
 
-    let on = -1
-    const setOn = (i) => {
-      if (i === on) return
-      const prev = on
-      on = i
-      rows.forEach((r, k) => {
-        r.classList.toggle('is-on', k === i)
-        $('.tl2-head', r).setAttribute('aria-expanded', k === i)
-      })
-      section.classList.toggle('is-hovering', i > -1)
-      if (!fine) return
-      // the follow card: scale in/out, and roll its year when the row changes
-      gsap.to(float, { scale: i > -1 ? 1 : 0, duration: 0.5, ease: i > -1 ? 'back.out(1.6)' : 'power3.out', overwrite: 'auto' })
-      if (i < 0) return
-      const j = JOBS[i]
-      const card = h('div', 'tl2-card', `<span class="t-mono">${j.org}</span><b>${j.from}</b><span class="t-mono">${j.from} — ${j.to}</span>`)
-      const dir = prev < 0 || i > prev ? 1 : -1
-      const old = $$('.tl2-card', floatIn)
-      floatIn.appendChild(card)
-      if (prev < 0) old.forEach((o) => o.remove())
-      else gsap.to(old, { yPercent: -100 * dir, duration: 0.5, ease: 'power3.inOut', onComplete: () => old.forEach((o) => o.remove()) })
-      if (prev > -1) gsap.fromTo(card, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.5, ease: 'power3.inOut' })
-    }
-    rows.forEach((r, i) => {
-      $('.tl2-head', r).addEventListener('click', () => setOn(on === i ? -1 : i))
-      if (fine) r.addEventListener('pointerenter', () => setOn(i))
+    // idle / touch: a figure-eight path keeps stamping by itself
+    const P = { t: 0 }
+    let lastT = -1
+    auto.to(P, {
+      t: 1, duration: 6, ease: 'none',
+      onUpdate: () => {
+        const s = Math.floor(P.t * 14)
+        if (s === lastT) return
+        lastT = s
+        const a = P.t * Math.PI * 2
+        const w = section.clientWidth, hh = section.clientHeight
+        stamp(w / 2 + Math.sin(a) * w * 0.32, hh * 0.46 + Math.sin(a * 2) * hh * 0.2)
+      },
     })
-    if (fine) {
-      rowsEl.addEventListener('pointerleave', () => setOn(-1))
-      const qx = gsap.quickTo(float, 'x', { duration: 0.55, ease: 'power3' })
-      const qy = gsap.quickTo(float, 'y', { duration: 0.55, ease: 'power3' })
-      const qr = gsap.quickTo(float, 'rotation', { duration: 0.6, ease: 'power3' })
-      let lx = 0, settle
-      addEventListener('pointermove', (e) => {
-        qx(Math.max(e.clientX + 200, innerWidth * 0.6)) // stays clear of the role and its note
-        qy(e.clientY)
-        qr(gsap.utils.clamp(-14, 14, (e.clientX - lx) * 0.6))
-        lx = e.clientX
-        clearTimeout(settle)
-        settle = setTimeout(() => qr(0), 90) // the tilt settles back when the cursor stops
-      }, { passive: true })
-    }
+    ScrollTrigger.create({ trigger: section, start: 'top 70%', end: 'bottom 30%', onToggle: (s) => (s.isActive ? auto.play() : auto.pause()) })
   }
 
   /* =========================================================
-     V3 · DIAL
+     V3 · DIAL — watch-dial arc; the company under the needle swaps in
      ========================================================= */
   function initDial() {
     const section = $('.js-tl3')
@@ -207,7 +218,7 @@
         }
       }
       JOBS.forEach((j, i) => {
-        html += `<text class="d-year" data-i="${i}" x="${R}" y="${112 * big}" text-anchor="middle" font-size="${desk() ? 12 : 11}" transform="rotate(${i * STEP} ${R} ${R})">${j.from}</text>`
+        html += `<text class="d-year" data-i="${i}" x="${R}" y="${112 * big}" text-anchor="middle" font-size="${desk() ? 12 : 11}" transform="rotate(${i * STEP} ${R} ${R})">${j.co.toUpperCase()}</text>`
       })
       rot.innerHTML = html
       ticks = $$('line', rot).map((el) => ({ el, a: +el.dataset.a, len: +el.dataset.len }))
@@ -225,10 +236,10 @@
       $$('.d-year', svg).forEach((y) => y.classList.toggle('is-on', +y.dataset.i === i))
       gsap.to(sticky, { backgroundColor: BG[i % BG.length], duration: 0.6, ease: 'power2.out', overwrite: 'auto' })
       const set = h('div', 'tl3-set', `
-        <span class="tl3-mask"><span class="tl3-years t-mono">${j.from} — ${j.to}</span></span>
+        <span class="tl3-mask"><span class="tl3-logo">${logo(j)}</span></span>
         <span class="tl3-mask"><span class="tl3-role">${j.role}</span></span>
-        <span class="tl3-mask"><span class="tl3-org t-mono">${j.org}</span></span>
-        <span class="tl3-mask"><span class="tl3-note">${j.note}</span></span>`)
+        <span class="tl3-mask"><span class="tl3-meta t-mono">${j.from} — ${j.to}</span></span>
+`)
       const old = $$('.tl3-set', copy)
       gsap.killTweensOf(old.flatMap((o) => $$('.tl3-mask > *', o)))
       copy.appendChild(set)
@@ -306,6 +317,198 @@
     addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150) })
   }
 
+  /* =========================================================
+     V4 · DROP — bubbles fall in with simple physics; drag, throw, hover pairs a company up
+     ========================================================= */
+  function initDrop() {
+    const box = $('.js-tl4-box')
+    const bodies = []
+    const add = (i, kind, html) => {
+      const el = h('div', `tl4-b -${kind}`, html)
+      el.dataset.i = i
+      box.appendChild(el)
+      bodies.push({ el, i, kind, x: 0, y: 0, vx: 0, vy: 0, a: 0, r: 0, drag: false })
+    }
+    JOBS.forEach((j, i) => {
+      add(i, 'logo', logo(j))
+      add(i, 'role', `<span>${j.role}</span>`)
+      add(i, 'year', `<span>${j.from}</span><span class="t-mono">to ${j.to}</span>`)
+    })
+    const R = { logo: 1, role: 0.78, year: 0.56 }
+    let W, H
+    const size = () => {
+      W = box.clientWidth
+      H = box.clientHeight
+      const unit = desk() ? Math.min(W * 0.085, H * 0.15) : W * 0.17
+      bodies.forEach((b) => {
+        b.r = unit * R[b.kind]
+        b.el.style.width = b.el.style.height = `${b.r * 2}px`
+      })
+    }
+    size()
+    // start stacked above the box, released when the section comes into view
+    const drop = () => bodies.forEach((b, k) => {
+      b.x = gsap.utils.random(b.r, W - b.r)
+      b.y = -b.r - k * (H * 0.12)
+      b.vx = gsap.utils.random(-120, 120)
+      b.vy = 0
+    })
+    drop()
+
+    const G = 2400, REST = 0.35
+    const step = (dt) => {
+      bodies.forEach((b) => {
+        if (b.drag) return
+        b.vy += G * dt
+        b.vx *= 0.995
+        b.x += b.vx * dt
+        b.y += b.vy * dt
+        if (b.y > H - b.r) { b.y = H - b.r; b.vy *= -REST; b.vx *= 0.96 }
+        if (b.x < b.r) { b.x = b.r; b.vx *= -REST }
+        if (b.x > W - b.r) { b.x = W - b.r; b.vx *= -REST }
+      })
+      // circle-circle collisions, a few passes
+      for (let pass = 0; pass < 3; pass++) {
+        for (let p = 0; p < bodies.length; p++) {
+          for (let q = p + 1; q < bodies.length; q++) {
+            const A = bodies[p], B = bodies[q]
+            const dx = B.x - A.x, dy = B.y - A.y
+            const d = Math.hypot(dx, dy) || 0.01, min = A.r + B.r
+            if (d >= min) continue
+            const nx = dx / d, ny = dy / d, o = (min - d) / 2
+            const ma = A.drag ? 0 : 1, mb = B.drag ? 0 : 1
+            if (!ma && !mb) continue
+            const share = ma + mb
+            A.x -= (nx * o * 2 * ma) / share; A.y -= (ny * o * 2 * ma) / share
+            B.x += (nx * o * 2 * mb) / share; B.y += (ny * o * 2 * mb) / share
+            const rv = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny
+            if (rv < 0) {
+              const j = (-(1 + REST) * rv) / share
+              A.vx -= j * nx * ma; A.vy -= j * ny * ma
+              B.vx += j * nx * mb; B.vy += j * ny * mb
+            }
+          }
+        }
+      }
+      bodies.forEach((b) => {
+        b.a = gsap.utils.clamp(-0.45, 0.45, (b.a + (b.vx * dt) / b.r * 0.35) * 0.97) // wobbles as it moves, settles upright
+        b.el.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px) rotate(${b.a}rad)`
+      })
+    }
+    let on = false
+    const tick = (t, dtMs) => step(Math.min(dtMs, 32) / 1000)
+    ScrollTrigger.create({
+      trigger: box, start: 'top 75%', end: 'bottom top',
+      onToggle: (s) => {
+        if (s.isActive && !on) { on = true; gsap.ticker.add(tick) }
+        if (!s.isActive && on) { on = false; gsap.ticker.remove(tick) }
+      },
+      onLeaveBack: () => drop(), // dropping in again next time it is reached from above
+    })
+
+    // drag and throw
+    let held = null, last = null
+    const at = (e) => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+    box.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.tl4-b')
+      if (!el) return
+      held = bodies.find((b) => b.el === el)
+      const [x, y] = at(e)
+      held.drag = true
+      held.ox = held.x - x
+      held.oy = held.y - y
+      last = { x, y, t: performance.now() }
+      box.setPointerCapture(e.pointerId)
+      box.classList.add('is-drag')
+    })
+    box.addEventListener('pointermove', (e) => {
+      const [x, y] = at(e)
+      if (held) {
+        const now = performance.now(), dt = Math.max(1, now - last.t) / 1000
+        held.vx = (x - last.x) / dt
+        held.vy = (y - last.y) / dt
+        held.x = gsap.utils.clamp(held.r, W - held.r, x + held.ox)
+        held.y = gsap.utils.clamp(-H, H - held.r, y + held.oy)
+        last = { x, y, t: now }
+        return
+      }
+      if (!fine) return
+      // the cursor nudges bubbles out of its way
+      bodies.forEach((b) => {
+        const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy)
+        if (d < b.r + 30 && d > 0) { b.vx += (dx / d) * 160; b.vy += (dy / d) * 160 - 40 }
+      })
+    })
+    const release = () => {
+      if (!held) return
+      held.drag = false
+      held.vx = gsap.utils.clamp(-2600, 2600, held.vx)
+      held.vy = gsap.utils.clamp(-2600, 2600, held.vy)
+      held = null
+      box.classList.remove('is-drag')
+    }
+    box.addEventListener('pointerup', release)
+    box.addEventListener('pointercancel', release)
+
+    // hover (or tap) a bubble: its company's three bubbles stay, the rest fade back
+    const pair = (i) => {
+      box.classList.toggle('is-pairing', i !== null)
+      bodies.forEach((b) => b.el.classList.toggle('is-pair', b.i === i))
+    }
+    if (fine) {
+      box.addEventListener('pointerover', (e) => { const el = e.target.closest('.tl4-b'); pair(el ? +el.dataset.i : null) })
+      box.addEventListener('pointerleave', () => pair(null))
+    } else box.addEventListener('click', (e) => { const el = e.target.closest('.tl4-b'); pair(el ? +el.dataset.i : null) })
+
+    addEventListener('resize', () => { size(); bodies.forEach((b) => { b.x = gsap.utils.clamp(b.r, W - b.r, b.x); b.y = Math.min(b.y, H - b.r) }) })
+  }
+
+  /* =========================================================
+     V5 · TUNNEL — scroll flies through the logos; the cursor steers the vanishing point
+     ========================================================= */
+  function initTunnel() {
+    const section = $('.js-tl5')
+    const sticky = $('.js-tl5-sticky')
+    section.style.height = `${N * 90 + 60}lvh`
+    const layers = JOBS.map((j) => {
+      const el = h('div', 'tl5-layer', `<div class="tl5-lg">${logo(j)}</div><p class="tl5-cap"><span>${j.role}</span><span class="t-mono">${years(j)}</span></p>`)
+      sticky.appendChild(el)
+      return { el, cap: $('.tl5-cap', el) }
+    })
+    const S = { p: 0, mx: 0, my: 0 }
+    const draw = () => {
+      layers.forEach((l, k) => {
+        const d = k - S.p // 0 = in focus, >0 still ahead, <0 already flown past
+        const s = Math.pow(3.2, -d)
+        const o = d < 0 ? gsap.utils.clamp(0, 1, 1 + d * 1.8) : gsap.utils.clamp(0, 1, 2.6 - d)
+        const pull = (1 - Math.min(s, 1)) // far layers sit nearer the vanishing point
+        gsap.set(l.el, {
+          scale: s, opacity: o, zIndex: Math.round(100 - d * 10),
+          x: (0.3 + S.mx * 0.12) * innerWidth * pull - S.mx * 40 * Math.max(0, s - 1),
+          y: (-0.26 + S.my * 0.1) * innerHeight * pull - S.my * 30 * Math.max(0, s - 1),
+          visibility: o < 0.01 ? 'hidden' : 'visible',
+        })
+        l.cap.style.opacity = gsap.utils.clamp(0, 1, 1 - Math.abs(d) / 0.3)
+      })
+    }
+    draw()
+    let snap = () => {}
+    const st = ScrollTrigger.create({
+      trigger: section, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
+      onUpdate: (s) => {
+        gsap.to(S, { p: s.progress * (N - 1), duration: 0.8, ease: 'power3.out', overwrite: 'auto', onUpdate: draw })
+        snap()
+      },
+    })
+    snap = snapper(st)
+    if (fine) {
+      sticky.addEventListener('pointermove', (e) => {
+        gsap.to(S, { mx: (e.clientX / innerWidth - 0.5) * 2, my: (e.clientY / innerHeight - 0.5) * 2, duration: 1, ease: 'power3.out', onUpdate: draw })
+      })
+      sticky.addEventListener('pointerleave', () => gsap.to(S, { mx: 0, my: 0, duration: 1, ease: 'power3.out', onUpdate: draw }))
+    }
+  }
+
   /* ---------- version switcher ---------- */
   function initSwitch() {
     const links = $$('.js-tl-switch')
@@ -321,9 +524,11 @@
   }
 
   const boot = () => {
-    initRail()
-    initList()
+    initLens()
+    initTrail()
     initDial()
+    initDrop()
+    initTunnel()
     initSwitch()
     ScrollTrigger.refresh()
   }

@@ -14,9 +14,6 @@
   const isDesktop = () => window.innerWidth >= LG
   const isTouch = matchMedia('(hover: none)').matches
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  // the variation page (process v1) types every text block in, storytelling-collage style
-  const TYPE = !!document.querySelector('.process.-v1')
-  if (TYPE) document.documentElement.classList.add('is-type')
   const h = (tag, cls = '', html = '') => {
     const el = document.createElement(tag)
     if (cls) el.className = cls
@@ -78,8 +75,7 @@
     return m
   })
 
-  // the reel that grows out of the gap between "by real" and "people"
-  const heroVideo = $('.js-hero-video')
+  // a plain white box grows out of the gap between "by real" and "people" (see .zoom-img)
 
   function initHero() {
     lenis.stop()
@@ -92,10 +88,10 @@
       return z
     })
     requestAnimationFrame(() => hero.classList.add('is-active'))
-    if (TYPE) {
-      typeOn($('.hero .title'), { speed: 0.05 }).play({ delay: 0.6 })
-      $$('.hero .launch').forEach((l) => typeOn(l).play({ delay: 2.4 }))
-    }
+    // the hero heading types in, soft then crisp, like the process headings (replaces the word lift)
+    const heroTitle = $('.hero .title')
+    heroTitle.classList.add('is-typed')
+    typeOn(heroTitle, { speed: 0.05 }).play({ delay: 0.6 })
 
     const shuffled = gsap.utils.shuffle([...medias])
     gsap.to(shuffled, { opacity: 1, ease: 'power1.out', duration: 1, delay: 0.35, stagger: { amount: 1 } })
@@ -114,36 +110,17 @@
 
     const st = (start, end, extra = {}) => ({ trigger: hero, start, end, scrub: true, invalidateOnRefresh: true, ...extra })
     const at = (n) => () => `top+=${vh(n)} top`
-    gsap.to('.hero .fade-out span', { opacity: 0, scrollTrigger: st('top top', at(25)) })
+    gsap.to('.hero .fade-out > span', { opacity: 0, scrollTrigger: st('top top', at(25)) })
     gsap.to(hero, { '--p1': 1, ease: 'none', scrollTrigger: st('top top', at(35)) })
-    // 50→200vh: the frame grows to 100vw × 100vh while the footage inside eases back from a close crop
-    gsap.to(hero, { '--p2': 1, ease: 'power1.inOut', scrollTrigger: st(at(50), at(200)) })
-    gsap.fromTo(heroVideo, { scale: 1.6 }, { scale: 1, ease: 'expoScale(1.6, 1, power1.inOut)', scrollTrigger: st(at(50), at(200)) })
-    // 200→225vh: full-screen hold. 220→295vh: the blue gradient hill rises over it (see REVEAL)
-    gsap.fromTo(heroVideo, { scale: 1 }, { scale: 1.12, ease: 'none', immediateRender: false, scrollTrigger: st(at(225), at(300)) })
-    // only decode the reel while it can be seen
-    ScrollTrigger.create({
-      trigger: hero, start: at(50), end: at(300), invalidateOnRefresh: true,
-      onToggle: (s) => (s.isActive ? heroVideo.play().catch(() => {}) : heroVideo.pause()),
-    })
+    // 40→190vh: the white box grows to 100vw × 100vh; at 200vh it is the work section (no extra scroll)
+    gsap.to([hero, $('.js-gallery')], { '--p2': 1, ease: 'power1.inOut', scrollTrigger: st(at(40), at(190)) })
 
-    // scroll chevron loop + click
-    const scrollBtn = $('.js-scroll-btn')
-    gsap.to(scrollBtn, { '--p-scroll': 1, duration: 1, ease: 'power1.inOut', repeat: -1, repeatDelay: 1.5 })
-    scrollBtn.addEventListener('click', () => lenis.scrollTo(hero.offsetTop + vh(200), { duration: 2 }))
 
     const launch = $('.launch.desktop')
     const mm = gsap.matchMedia()
     mm.add(`(min-width: ${LG}px)`, () => {
-      ScrollTrigger.create({ start: 80, end: 'max', toggleClass: { targets: '.js-scroll-label', className: 'is-hidden' } })
-      // "Currently in Beta" turns white over the reel and the blue
-      ScrollTrigger.create({ trigger: hero, start: at(150), end: at(360), invalidateOnRefresh: true, onToggle: (s) => launch.classList.toggle('is-white', s.isActive) })
     })
     mm.add(`(max-width: ${LG - 1}px)`, () => {
-      ScrollTrigger.create({
-        trigger: hero, start: 'top top+=1', end: () => `top top-=${innerHeight * 2}`, invalidateOnRefresh: true,
-        onToggle: (s) => gsap.set('.hero .scroll', { autoAlpha: s.isActive ? 1 : 0 }),
-      })
     })
   }
 
@@ -173,8 +150,6 @@
     `<div class="g-line"><p class="by">Collection by ${g.author}</p></div>` +
     `<div class="g-line"><a class="t-mono g-view" href="#case/${g.slug}">View case <span>→</span></a></div>`
   let gCur = -1
-  let gCopyT = []
-  let gTyped = false // the gallery header has typed in
 
   // where a photo sits relative to the current one (d = its index minus the current index)
   function gSlot(d) {
@@ -201,31 +176,26 @@
     })
     // the step number rolls instead of fading
     gsap.to(gRoll, { yPercent: (-100 / G.length) * i, duration: instant ? 0 : 0.9, ease: 'expo.inOut', overwrite: 'auto' })
-    // copy swaps through masks
-    const old = $$('.g-line > *', gCopy)
+    // copy swaps through masks. Every set already in the box (including ones still
+    // mid-animation from a fast scroll) is lifted out of flow, masked out and removed,
+    // so no stale lines are ever left behind.
+    const oldSets = $$('.g-set', gCopy)
     const next = h('div', 'g-set', copyHTML(G[i], i))
-    if (instant || !old.length) {
+    if (instant || !oldSets.length) {
       gCopy.innerHTML = ''
       gCopy.appendChild(next)
-      if (TYPE) {
-        gCopyT = $$('.g-line > *', next).map((e) => typeOn(e))
-        if (gTyped) gCopyT.forEach((t) => t.show())
-      }
       return
     }
-    gsap.to(old, { yPercent: -110 * dir, duration: 0.45, ease: 'power2.in', stagger: 0.05, onComplete: () => old[0] && old[0].closest('.g-set')?.remove() })
+    const old = $$('.g-line > *', gCopy)
+    gsap.killTweensOf(old)
+    oldSets.forEach((s) => gsap.set(s, { position: 'absolute', top: 0, left: 0, width: '100%', pointerEvents: 'none' }))
+    gsap.to(old, {
+      yPercent: -110 * dir, duration: 0.45, ease: 'power2.in', stagger: 0.05, overwrite: true,
+      onComplete: () => oldSets.forEach((s) => s.remove()),
+    })
     gCopy.appendChild(next)
-    gsap.set(next, { position: 'absolute', top: 0, left: 0, width: '100%' })
-    if (TYPE) {
-      gCopyT.forEach((t) => t.reset())
-      gCopyT = $$('.g-line > *', next).map((e) => typeOn(e))
-      gCopyT.forEach((t, k) => t.play({ delay: 0.35 + k * 0.22 }))
-      gsap.delayedCall(0.75, () => gsap.set(next, { clearProps: 'position,top,left,width' }))
-      return
-    }
     gsap.fromTo($$('.g-line > *', next), { yPercent: 110 * dir }, {
       yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06, delay: 0.35,
-      onComplete: () => gsap.set(next, { clearProps: 'position,top,left,width' }),
     })
   }
 
@@ -241,28 +211,17 @@
   function initGallery() {
     gGo(0, true)
     gST = ScrollTrigger.create({
-      trigger: gallery, start: () => `top top-=${vh(85)}`, end: () => `bottom-=${vh(60)} bottom`, invalidateOnRefresh: true,
+      trigger: gallery, start: () => `top top-=${vh(240)}`, end: () => `bottom-=${vh(60)} bottom`, invalidateOnRefresh: true,
       onUpdate: (st) => gGo(Math.min(G.length - 1, Math.floor(st.progress * G.length))),
       onRefresh: () => gItems.forEach((el, k) => gsap.set(el, { ...gSlot(k - gCur), xPercent: -50, yPercent: -50 })),
     })
-    // the gallery slides in hidden under the blue and is switched on once the blue fills the screen
-    ScrollTrigger.create({ trigger: gallery, start: 'top top', onToggle: (st) => gallery.classList.toggle('is-veiled', !st.isActive && st.progress === 0) })
-    gallery.classList.add('is-veiled')
-    // the heading rises in as the blue sinks away (types in on the variation page)
-    if (TYPE) {
-      const hs = [$('.g-header .t-mono', gallery), $('.js-g-heading')].map((e) => typeOn(e))
-      ScrollTrigger.create({
-        trigger: gallery, start: () => `top top-=${vh(55)}`, invalidateOnRefresh: true,
-        onEnter: () => {
-          gTyped = true
-          hs[0].play(); hs[1].play({ delay: 0.4 })
-          gCopyT.forEach((t, k) => t.play({ delay: 1 + k * 0.22 }))
-        },
-        onLeaveBack: () => { gTyped = false; hs.forEach((t) => t.reset()); gCopyT.forEach((t) => t.reset()) },
-      })
-    } else gsap.from([$('.g-header .t-mono', gallery), $('.js-g-heading')], {
-      y: 30, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08,
-      scrollTrigger: { trigger: gallery, start: () => `top top-=${vh(55)}`, toggleActions: 'play none none reverse', invalidateOnRefresh: true },
+    // the gallery grows as the white box (--p2, see initHero); clicks pass through to nothing until it is full
+    ScrollTrigger.create({ trigger: gallery, start: () => `top top-=${vh(190)}`, invalidateOnRefresh: true, onToggle: (st) => gallery.classList.toggle('is-growing', !st.isActive && st.progress === 0) })
+    gallery.classList.add('is-growing')
+    // the white warms to the beige of the process intro before the hand-over
+    gsap.to($('.sticky', gallery), {
+      backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--c-beige').trim() || '#f4f3f0', ease: 'none',
+      scrollTrigger: { trigger: gallery, start: () => `bottom-=${vh(40)} bottom`, end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
     })
   }
 
@@ -468,15 +427,32 @@
      REVEAL: a soft blue hill rises over the reel and swells until its core fills
      the screen, then sinks back to the top to hand over to the gallery.
      Every band is the same hill drawn a little bigger, so the bands are thick at
-     the peak and squeezed together at the feet. The ramp runs from the page beige
-     to the site blue, so the outer band melts into the page and the core is flat blue.
+     the peak and squeezed together at the feet. The ramp runs outer edge → core:
+     white → blue #1F6EF1 → ink #151515. Each band is drawn as a ring (its hill
+     minus the next one in), so bands never stack on top of each other.
      ========================================================= */
   const reveal = $('.js-reveal')
   const rctx = reveal.getContext('2d')
-  const BANDS = 9
-  const ramp = gsap.utils.interpolate('#f4f3f0', '#0671ff')
-  const bandColors = Array.from({ length: BANDS }, (_, i) => ramp(Math.pow(i / (BANDS - 1), 0.75)))
+  const BANDS = 12
+  // [position 0 = outer edge … 1 = core, r, g, b, alpha]
+  const RAMP = [
+    [0, 255, 255, 255, 1],
+    [0.18, 0x1f, 0x6e, 0xf1, 1],
+    [0.4, 0x15, 0x15, 0x15, 1],
+    // the core stays solid: it has to fully cover the reel → gallery swap underneath
+    [1, 0x15, 0x15, 0x15, 1],
+  ]
+  const rampAt = (t) => {
+    let j = 0
+    while (j < RAMP.length - 2 && t > RAMP[j + 1][0]) j++
+    const a = RAMP[j], b = RAMP[j + 1]
+    const u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])))
+    const m = (q) => a[q] + (b[q] - a[q]) * u
+    return `rgba(${Math.round(m(1))}, ${Math.round(m(2))}, ${Math.round(m(3))}, ${m(4).toFixed(3)})`
+  }
+  const bandColors = Array.from({ length: BANDS }, (_, i) => rampAt(i / (BANDS - 1)))
   const swell = gsap.parseEase('power2.inOut')
+  const COVER = 0.6 // hill progress at which the screen is fully covered (with blur margin)
   const R = { rise: 0, back: 0, lean: 0, W: 0, H: 0, pad: 0.12, dpr: 1, dirty: true }
 
   function sizeReveal() {
@@ -491,7 +467,9 @@
 
   function drawReveal() {
     const handing = R.back > 0
-    const p = handing ? 1 - R.back : R.rise
+    // the hill only grows until it just covers the screen (COVER), so the fully dark
+    // stretch is short and the hand-back starts uncovering straight away
+    const p = COVER * (handing ? 1 - R.back : R.rise)
     const visible = p > 0.001
     reveal.style.visibility = visible ? 'visible' : 'hidden'
     if (!visible) return
@@ -509,32 +487,46 @@
     const spread = Math.min(1, p * 4)
     reveal.style.filter = `blur(${(0.03 + 0.04 * e) * Math.sqrt(W * H)}px)`
     rctx.clearRect(0, 0, cw, ch)
-    for (let i = 0; i < BANDS; i++) {
+    // rising: the hill grows from the bottom edge; handing back: it hangs from the top edge and sinks away
+    const base = handing ? 0 : ch
+    const curve = (i) => {
       const k = BANDS - 1 - i // 0 = core
       const peak = corePeak + k * H * (0.035 + 0.03 * (1 - e)) * spread
       const half = coreHalf * (1 + k * 0.13)
-      rctx.fillStyle = bandColors[i]
-      rctx.beginPath()
-      // rising: the hill grows from the bottom edge; handing back: it hangs from the top edge and sinks away
-      rctx.moveTo(0, handing ? 0 : ch)
+      const pts = []
       for (let x = 0; x <= cw + 8; x += 8) {
         const f = Math.max(0, 1 - Math.pow(Math.abs((x - cx) / half), n))
-        const y = handing ? oy + peak * f : oy + H - peak * f
-        rctx.lineTo(x, y)
+        pts.push(x, handing ? oy + peak * f : oy + H - peak * f)
       }
-      rctx.lineTo(cw, handing ? 0 : ch)
+      return pts
+    }
+    let outer = curve(0)
+    for (let i = 0; i < BANDS; i++) {
+      const inner = i < BANDS - 1 ? curve(i + 1) : null
+      rctx.fillStyle = bandColors[i]
+      rctx.beginPath()
+      // the ring between this hill and the next one in (the core fills down to the edge)
+      rctx.moveTo(outer[0], outer[1])
+      for (let p = 2; p < outer.length; p += 2) rctx.lineTo(outer[p], outer[p + 1])
+      if (inner) {
+        for (let p = inner.length - 2; p >= 0; p -= 2) rctx.lineTo(inner[p], inner[p + 1])
+      } else {
+        rctx.lineTo(cw, base)
+        rctx.lineTo(0, base)
+      }
       rctx.closePath()
       rctx.fill()
+      outer = inner
     }
   }
 
   function initReveal() {
     sizeReveal()
     const at = (n) => () => `top+=${vh(n)} top`
-    gsap.to(R, { rise: 1, ease: 'none', scrollTrigger: { trigger: hero, start: at(220), end: at(295), scrub: true, invalidateOnRefresh: true } })
+    gsap.to(R, { rise: 1, ease: 'none', scrollTrigger: { trigger: hero, start: at(245), end: at(290), scrub: true, invalidateOnRefresh: true } })
     gsap.to(R, {
       back: 1, ease: 'none',
-      scrollTrigger: { trigger: gallery, start: () => `top top-=${vh(5)}`, end: () => `top top-=${vh(85)}`, scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: gallery, start: () => `top top-=${vh(2)}`, end: () => `top top-=${vh(42)}`, scrub: true, invalidateOnRefresh: true },
     })
     gsap.ticker.add(drawReveal)
   }
@@ -559,12 +551,6 @@
       gsap.fromTo(s, { yPercent: 25 }, { yPercent: -50, ease: 'none', scrollTrigger: { trigger: s, start: 'top-=50% bottom', end: 'bottom-=50% top', scrub: true, invalidateOnRefresh: true } })
       const el = $('.el', s)
       let cs = $$('.t-huge span', s)
-      if (TYPE) {
-        gsap.set(el, { x: 0, xPercent: 0 })
-        gsap.set(cs, { y: 0, yPercent: 0 })
-        typeWhen($('.t-huge', s), s, 'top 70%', { speed: 0.11 })
-        return
-      }
       if (i === 1) cs = cs.reverse()
       gsap.matchMedia().add({ desk: `(min-width: ${LG}px)`, mob: `(max-width: ${LG - 1}px)` }, (ctx) => {
         const desk = ctx.conditions.desk
@@ -663,14 +649,7 @@
     })
 
     const words = $$('.word', wlIntro)
-    let wlTitleT
-    if (TYPE) {
-      gsap.set([...words, ...wlTitle.children], { y: 0, opacity: 1 })
-      const t = typeOn(wlIntro, { speed: 0.04 })
-      wlTitleT = typeOn(wlTitle, { speed: 0.04 })
-      const svgWord = $('.js-wl-svgword')
-      var introTl = { play: () => t.play({ onDone: () => svgWord.classList.add('is-active') }), pause: () => t.reset() }
-    } else var introTl = gsap.timeline({
+    const introTl = gsap.timeline({
       paused: true, defaults: { duration: 0.4, ease: 'power1.inOut' },
       onComplete: () => $('.js-wl-svgword').classList.add('is-active'),
     }).to(words, { y: 0, opacity: 1, stagger: 0.08 })
@@ -682,12 +661,11 @@
     const blockTl = gsap.timeline({ paused: true })
       .set(wlBlock, { autoAlpha: 1 }, 0)
       .to(wlIntro, { opacity: 0, duration: 0.4, ease: 'power1.inOut' })
-    if (!TYPE) blockTl.to(wlTitle.children, { opacity: 1, y: 0, stagger: 0.08, duration: 0.3, ease: 'power1.out' })
-    blockTl.to(wlBtn, { opacity: 1, y: 0, duration: 0.4, ease: 'power1.inOut' }, TYPE ? '+=1.4' : '>')
+      .to(wlTitle.children, { opacity: 1, y: 0, stagger: 0.08, duration: 0.3, ease: 'power1.out' })
+      .to(wlBtn, { opacity: 1, y: 0, duration: 0.4, ease: 'power1.inOut' })
     ScrollTrigger.create({
       trigger: waitlist, start: () => `top+=${vh(100)} top`, invalidateOnRefresh: true,
-      onEnter: () => { blockTl.timeScale(1).play(); wlTitleT && wlTitleT.play({ delay: 0.35 }) },
-      onLeaveBack: () => { blockTl.timeScale(2).reverse(); wlTitleT && wlTitleT.reset() },
+      onEnter: () => blockTl.timeScale(1).play(), onLeaveBack: () => blockTl.timeScale(2).reverse(),
     })
     ScrollTrigger.create({
       trigger: waitlist, start: 'top top', end: "bottom top", invalidateOnRefresh: true,
@@ -719,7 +697,6 @@
 
   function initFooter() {
     const main = $('#main')
-    const fT = TYPE ? $$('.app-footer .launching, .app-footer .extra-buttons a').map((e) => typeOn(e)) : []
     ScrollTrigger.create({
       trigger: main, start: 'bottom-=200 bottom', end: 'max',
       onEnter: () => (oTick = setInterval(showO, 700)),
@@ -735,8 +712,7 @@
       .to(footer, { '--p': 1, duration: 1, ease: 'power2.inOut' }, 0)
     ScrollTrigger.create({
       trigger: main, start: 'bottom-=250 bottom', invalidateOnRefresh: true,
-      onEnter: () => { footer.classList.add('is-expanded'); fT.forEach((t, k) => t.play({ delay: 0.25 + k * 0.12 })) },
-      onLeaveBack: () => { footer.classList.remove('is-expanded'); fT.forEach((t) => t.reset()) },
+      onEnter: () => footer.classList.add('is-expanded'), onLeaveBack: () => footer.classList.remove('is-expanded'),
     })
   }
 
@@ -776,19 +752,8 @@
     if (!section) return
     const title = $('.js-pi-title', section)
     const ins = $$('.pi-in', title)
-    if (TYPE) {
-      // variation page: the heading types in once the section has arrived
-      typeWhen(title, section, 'top 35%', { speed: 0.045 })
-    } else {
-      ins.forEach((el) => (el.innerHTML = el.textContent.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ')))
-      const words = $$('.w', title)
-      // 1 · arrive: lines rise from opposite sides as the section scrolls up
-      gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 85%', end: 'top top', scrub: true } })
-        .fromTo(ins, { yPercent: 105, xPercent: (k) => (k ? 12 : -12) }, { yPercent: 0, xPercent: 0, duration: 1, ease: 'power3.out', stagger: 0.15 }, 0)
-      // 2 · pinned: words fill grey → ink
-      gsap.timeline({ scrollTrigger: { trigger: section, start: 'top top', end: '55% bottom', scrub: true } })
-        .to(words, { color: '#1a1915', duration: 0.3, stagger: 0.12, ease: 'none' }, 0)
-    }
+    // the heading types in, character by character, once the section has arrived (v1 reveal)
+    typeWhen(title, section, 'top 35%', { speed: 0.045 })
     // 3 · leave: the heading eases up and away as the process arrives
     gsap.timeline({ scrollTrigger: { trigger: section, start: '62% bottom', end: 'bottom bottom', scrub: true } })
       .to(title, { yPercent: -18, scale: 0.9, autoAlpha: 0, ease: 'power2.in', duration: 1 }, 0)
@@ -817,8 +782,9 @@
     { name: 'Test &amp; ship', lines: ['Tested with <em>care,</em>', 'polished [] in detail', 'and <em>shipped with confidence.</em>'],
       word: 'Ship', tiles: ['Usability', 'QA', 'Accessibility', 'Performance', 'Launch', 'Handoff', 'Iterate'] },
   ]
-  const P_BG = ['#f4f3f0', '#e3f794', '#ffffff']
-  const P_BOX = ['#ffffff', '#ffffff', '#f4f3f0']
+  // brand colours: beige, then the brand blue, then the brand dark
+  const P_BG = ['#f4f3f0', '#1f6ef1', '#151515']
+  const P_BOX = ['#ffffff', '#ffffff', '#ffffff']
   // tile + landing cell positions in a 24-cell grid (8×3 desktop, 4×6 phone), one pattern per part
   const P_LAYOUT = {
     desk: [{ tiles: [3, 7, 9, 14, 16, 18, 23], land: 21 }, { tiles: [1, 4, 6, 8, 15, 17, 20], land: 2 }, { tiles: [0, 2, 7, 9, 17, 19, 22], land: 5 }],
@@ -890,6 +856,17 @@
       const panels = $$('.p-panel', track)
       panels.forEach((pn, k) => processPlay(pn, k % 2 === 1))
       const W = () => sticky.clientWidth
+      // type each sentence in as its panel slides into view; re-type on return (v1 reveal)
+      const typers = PARTS.map((_, i) => typeOn($('.p-sentence', panels[i * 2])))
+      let live = -1
+      const typeCheck = (self) => {
+        const on = !!self && self.isActive
+        const n = Math.round(-gsap.getProperty(track, 'x') / W())
+        const s = on && n % 2 === 0 ? n / 2 : live
+        if (!on) { if (live > -1) typers[live].reset(); live = -1; return }
+        if (s !== live) { if (live > -1) typers[live].reset(); live = s; typers[s].play() }
+      }
+      const typeST = ScrollTrigger.create({ trigger: section, start: 'top 55%', end: 'bottom top', onToggle: typeCheck })
       const panelX = (n) => -n * W()
       // where an element sits (inside the sticky) once the track rests on panel n
       const at = (el, n) => {
@@ -903,18 +880,30 @@
         { x: () => at(fromEl(), fromN).x, y: () => at(fromEl(), fromN).y, width: () => at(fromEl(), fromN).width, height: () => at(fromEl(), fromN).height },
         { x: () => at(toEl(), toN).x, y: () => at(toEl(), toN).y, width: () => at(toEl(), toN).width, height: () => at(toEl(), toN).height, duration: 1, ease: 'power2.inOut', immediateRender: false },
       ]
+      // the box turns a quarter while it flies; the icons turn the other way so they always read upright
+      // (a square looks the same at 90° and 0°, so the reset at the end is invisible)
       const spin = (tl, t) => tl
         .to(box, { rotation: 45, duration: 0.5, ease: 'power2.in' }, t)
+        .to(icons, { rotation: -45, duration: 0.5, ease: 'power2.in' }, t)
         .to(box, { rotation: 90, duration: 0.5, ease: 'power2.out' }, t + 0.5)
+        .to(icons, { rotation: -90, duration: 0.5, ease: 'power2.out' }, t + 0.5)
         .set(box, { rotation: 0 }, t + 1)
+        .set(icons, { rotation: 0 }, t + 1)
 
-      gsap.set(icons, { autoAlpha: (k) => (k === 0 ? 1 : 0) })
+      gsap.set(icons, { autoAlpha: (k) => (k === 0 ? 1 : 0), rotation: 0, transformOrigin: '50% 50%' })
       gsap.set(sticky, { backgroundColor: P_BG[0] })
       gsap.set(box, { backgroundColor: P_BOX[0], rotation: 0 })
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+      })
+      const launch = $('.launch.desktop')
+      const isDark = () => { const m = String(gsap.getProperty(sticky, 'backgroundColor')).match(/\d+/g); return m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 140 }
+      tl.eventCallback('onUpdate', () => {
+        typeCheck(typeST) // runs after the track has moved
+        // the fixed "Currently in Beta" label turns white while the track sits on the blue or dark part
+        if (launch) launch.classList.toggle('is-white', tl.scrollTrigger.isActive && isDark())
       })
       tl.fromTo(track, { x: 0 }, { x: 0, duration: 0.6 }, 0)
       const hold = fly(() => slot(0), 0, () => slot(0), 0)
@@ -946,13 +935,10 @@
       })
       tl.to({}, { duration: 0.8 }, t)
       track.style.width = `${panels.length * 100}vw`
+      return () => { typeST.kill(); typers.forEach((x) => x.reset()) }
     })
   }
 
-  /* =========================================================
-     PROCESS v1 — the first exploration (variation page): centred
-     sentence → word grid, one tile pattern, no cursor play
-     ========================================================= */
   /* =========================================================
      TYPE-ON — storytelling-collage text reveal: characters arrive one
      by one, soft (blurred) then crisp, with a blinking caret and short
@@ -1018,168 +1004,6 @@
     return t
   }
 
-  function initProcessV1() {
-    const section = $('.js-process')
-    const sticky = $('.js-p-sticky')
-    const track = $('.js-p-track')
-    const box = $('.js-p-box')
-    const icons = $$('svg', box)
-
-    gsap.matchMedia().add({ desk: `(min-width: ${LG}px)`, mob: `(max-width: ${LG - 1}px)` }, (mm) => {
-      const L = (mm.conditions.desk ? P_LAYOUT.desk : P_LAYOUT.mob)[0]
-      track.innerHTML = PARTS.map((p, i) => {
-        const sentence = p.lines.map((l) => l.replace('[]', '<span class="p-slot"></span>').replace(/<em>/g, '<span class="p-em">').replace(/<\/em>/g, '</span>')).join('<br>')
-        const cells = Array.from({ length: 24 }, (_, c) => {
-          const t = L.tiles.indexOf(c)
-          return t > -1 ? `<div class="p-cell -tile"><span class="t-mono">${p.tiles[t]}</span></div>` : `<div class="p-cell${c === L.land ? ' -land' : ''}"></div>`
-        }).join('')
-        const word = [...p.word].map((ch) => `<span>${ch}</span>`).join('')
-        return `
-          <div class="p-panel -c${i}"><h2 class="p-sentence">${sentence}</h2></div>
-          <div class="p-panel -c${i}"><div class="p-grid">${cells}</div><p class="p-title" aria-hidden="true"><span class="mask">${word}</span></p></div>`
-      }).join('')
-
-      const panels = $$('.p-panel', track)
-      const W = () => sticky.clientWidth
-      // type each sentence in as its panel slides into view; re-type on return
-      const typers = PARTS.map((_, i) => typeOn($('.p-sentence', panels[i * 2])))
-      let live = -1
-      const typeCheck = (self) => {
-        const on = !!self && self.isActive
-        const n = Math.round(-gsap.getProperty(track, 'x') / W())
-        const s = on && n % 2 === 0 ? n / 2 : live
-        if (!on) { if (live > -1) typers[live].reset(); live = -1; return }
-        if (s !== live) { if (live > -1) typers[live].reset(); live = s; typers[s].play() }
-      }
-      const typeST = ScrollTrigger.create({ trigger: section, start: 'top 55%', end: 'bottom top', onToggle: typeCheck })
-      const panelX = (n) => -n * W()
-      const at = (el, n) => {
-        const r = el.getBoundingClientRect()
-        const s = sticky.getBoundingClientRect()
-        return { x: r.left - s.left - gsap.getProperty(track, 'x') + panelX(n), y: r.top - s.top, width: r.width, height: r.height }
-      }
-      const slot = (i) => $('.p-slot', panels[i * 2])
-      const land = (i) => $('.-land', panels[i * 2 + 1])
-      const fly = (fromEl, fromN, toEl, toN) => [
-        { x: () => at(fromEl(), fromN).x, y: () => at(fromEl(), fromN).y, width: () => at(fromEl(), fromN).width, height: () => at(fromEl(), fromN).height },
-        { x: () => at(toEl(), toN).x, y: () => at(toEl(), toN).y, width: () => at(toEl(), toN).width, height: () => at(toEl(), toN).height, duration: 1, ease: 'power2.inOut', immediateRender: false },
-      ]
-      const spin = (tl, t) => tl
-        .to(box, { rotation: 45, duration: 0.5, ease: 'power2.in' }, t)
-        .to(box, { rotation: 90, duration: 0.5, ease: 'power2.out' }, t + 0.5)
-        .set(box, { rotation: 0 }, t + 1)
-
-      gsap.set(icons, { autoAlpha: (k) => (k === 0 ? 1 : 0) })
-      gsap.set(sticky, { backgroundColor: P_BG[0] })
-      gsap.set(box, { backgroundColor: P_BOX[0], rotation: 0 })
-
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
-      })
-      tl.eventCallback('onUpdate', () => typeCheck(typeST)) // runs after the track has moved
-      tl.fromTo(track, { x: 0 }, { x: 0, duration: 0.6 }, 0)
-      const hold = fly(() => slot(0), 0, () => slot(0), 0)
-      tl.fromTo(box, hold[0], { ...hold[1], duration: 0.6, ease: 'none', immediateRender: true }, 0)
-      let t = 0.6
-      PARTS.forEach((p, i) => {
-        const T = panels[i * 2 + 1]
-        tl.to(track, { x: () => panelX(i * 2 + 1), duration: 1, ease: 'power2.inOut' }, t)
-        tl.fromTo(box, ...fly(() => slot(i), i * 2, () => land(i), i * 2 + 1), t)
-        spin(tl, t)
-        tl.fromTo($$('.p-cell', T), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, stagger: { each: 0.012, from: 'random' } }, t + 0.45)
-        tl.fromTo($$('.p-cell.-tile .t-mono', T), { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.3, stagger: 0.03, ease: 'power2.out' }, t + 0.7)
-        tl.fromTo($$('.p-title .mask span', T), { yPercent: 110 }, { yPercent: 0, duration: 0.45, stagger: 0.04, ease: 'power3.out' }, t + 0.55)
-        t += 1.7
-        if (i === PARTS.length - 1) return
-        tl.to(track, { x: () => panelX(i * 2 + 2), duration: 1, ease: 'power2.inOut' }, t)
-        tl.fromTo(box, ...fly(() => land(i), i * 2 + 1, () => slot(i + 1), i * 2 + 2), t)
-        spin(tl, t)
-        tl.to(sticky, { backgroundColor: P_BG[i + 1], duration: 1 }, t)
-        tl.to(box, { backgroundColor: P_BOX[i + 1], duration: 1 }, t)
-        tl.to(icons[i], { autoAlpha: 0, duration: 0.15 }, t + 0.4)
-        tl.to(icons[i + 1], { autoAlpha: 1, duration: 0.15 }, t + 0.55)
-        t += 1.6
-      })
-      tl.to({}, { duration: 0.8 }, t)
-      track.style.width = `${panels.length * 100}vw`
-      return () => { typeST.kill(); typers.forEach((x) => x.reset()) }
-    })
-  }
-
-  /* =========================================================
-     STICKY CURSOR — spring-follow dot that stretches with speed,
-     snaps behind small links/icons and stretches as it lets go
-     ========================================================= */
-  function initCursor() {
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const el = h('div', 'sticky-cursor', '<i></i>')
-    el.setAttribute('aria-hidden', 'true')
-    document.body.appendChild(el)
-    const blob = el.firstChild
-    const DOT = 12
-    const p = { x: mouse.x, y: mouse.y }
-    const v = { x: 0, y: 0 }
-    const size = { w: 0, h: 0 }
-    let target = null // element the dot is stuck to
-    let mode = 'free' // free | stick | hide | off
-    let shown = false
-
-    const pick = (node) => {
-      if (!(node instanceof Element)) return { mode: 'free', target: null }
-      if (node.closest('.case-backdrop')) return { mode: 'off', target: null }
-      const t = node.closest('a, button, [data-sticky]')
-      if (!t) return { mode: 'free', target: null }
-      const r = t.getBoundingClientRect()
-      if (t.classList.contains('is-btn') || r.width > 260 || r.height > 90) return { mode: t.matches('.ui-button') ? 'hide' : 'free', target: null }
-      return { mode: 'stick', target: t }
-    }
-    addEventListener('pointerover', (e) => ({ mode, target } = pick(e.target)), { passive: true })
-    addEventListener('pointermove', () => { if (!shown) { shown = true; p.x = mouse.x; p.y = mouse.y } }, { passive: true })
-    document.documentElement.addEventListener('pointerleave', () => (shown = false))
-
-    gsap.ticker.add(() => {
-      let tx = mouse.x, ty = mouse.y, tw = DOT, th = DOT
-      let ang = 0, sx = 1, sy = 1
-      if (mode === 'stick' && target && target.isConnected) {
-        const r = target.getBoundingClientRect()
-        const cx = r.left + r.width / 2, cy = r.top + r.height / 2
-        const dx = mouse.x - cx, dy = mouse.y - cy
-        tx = cx + dx * 0.18
-        ty = cy + dy * 0.18
-        const round = r.width / r.height < 1.6
-        tw = round ? Math.max(r.width, r.height) + 18 : r.width + 22
-        th = round ? tw : r.height + 14
-        if (round) {
-          // goo: the blob leans out toward the pointer before it lets go
-          const pull = Math.min(Math.hypot(dx, dy) / tw, 0.6) * 0.5
-          ang = Math.atan2(dy, dx)
-          sx = 1 + pull
-          sy = 1 - pull * 0.45
-        }
-      } else if (mode === 'hide' || mode === 'off' || !shown) {
-        tw = th = 0
-      }
-      // spring
-      v.x = (v.x + (tx - p.x) * 0.22) * 0.62
-      v.y = (v.y + (ty - p.y) * 0.22) * 0.62
-      p.x += v.x
-      p.y += v.y
-      size.w += (tw - size.w) * 0.2
-      size.h += (th - size.h) * 0.2
-      if (mode !== 'stick') {
-        // squash & stretch along the direction of travel
-        const sp = Math.hypot(v.x, v.y)
-        const s = Math.min(sp / 30, 0.55)
-        if (sp > 0.1) ang = Math.atan2(v.y, v.x)
-        sx = 1 + s
-        sy = 1 - s * 0.5
-      }
-      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${ang}rad)`
-      blob.style.cssText = `width:${size.w}px;height:${size.h}px;transform:translate(-50%,-50%) scale(${sx},${sy})`
-    })
-  }
-
   /* =========================================================
      BOOT
      ========================================================= */
@@ -1188,15 +1012,12 @@
     lenis.scrollTo(0, { immediate: true, force: true })
     initHero()
     initGallery()
-    initReveal()
     initCase()
     initProcessIntro()
-    if ($('.js-process').classList.contains('-v1')) initProcessV1()
-    else initProcess()
+    initProcess()
     initCuration()
     initWaitlist()
     initFooter()
-    initCursor()
     ScrollTrigger.refresh()
     // ScrollTrigger hands scroll memory back to the browser; the intro must always start at the top
     ScrollTrigger.clearScrollMemory('manual')

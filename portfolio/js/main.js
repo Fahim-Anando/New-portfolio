@@ -171,6 +171,7 @@
     const dir = i > gCur ? 1 : -1
     gCur = i
     gItems.forEach((el, k) => {
+      el.classList.toggle('is-current', k === i) // the cursor turns into "View details" over this one
       const t = { ...gSlot(k - i), xPercent: -50, yPercent: -50 }
       instant ? gsap.set(el, t) : gsap.to(el, { ...t, duration: 1.1, ease: 'expo.inOut', overwrite: 'auto' })
     })
@@ -200,7 +201,8 @@
   }
 
   let gST
-  const gStepY = (i) => gST.start + ((i + 0.5) / G.length) * (gST.end - gST.start)
+  const G_LEAD = 0.45 // the first project hands over after ~half a step, not a full one
+  const gStepY = (i) => gST.start + ((i + 0.55 - G_LEAD) / G.length) * (gST.end - gST.start)
   const gScrollTo = (i) => gST && lenis.scrollTo(gStepY(i), { duration: 1.2 })
   gCopy.addEventListener('click', (e) => {
     if (!e.target.closest('.g-view')) return
@@ -211,8 +213,8 @@
   function initGallery() {
     gGo(0, true)
     gST = ScrollTrigger.create({
-      trigger: gallery, start: () => `top top-=${vh(240)}`, end: () => `bottom-=${vh(60)} bottom`, invalidateOnRefresh: true,
-      onUpdate: (st) => gGo(Math.min(G.length - 1, Math.floor(st.progress * G.length))),
+      trigger: gallery, start: () => `top top-=${vh(190)}`, end: () => `bottom-=${vh(60)} bottom`, invalidateOnRefresh: true,
+      onUpdate: (st) => gGo(Math.min(G.length - 1, Math.floor(st.progress * G.length + G_LEAD))),
       onRefresh: () => gItems.forEach((el, k) => gsap.set(el, { ...gSlot(k - gCur), xPercent: -50, yPercent: -50 })),
     })
     // the gallery grows as the white box (--p2, see initHero); clicks pass through to nothing until it is full
@@ -579,7 +581,7 @@
   const wlBlock = $('.js-wl-block')
   const wlTitle = $('.js-wl-title')
   const wlBtn = $('.js-wl-btn')
-  'Be among the first to try Telescope'.split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
+  "Let's build something together".split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
   const canvas = $('.js-wl-canvas')
   const ctx = canvas.getContext('2d')
   const grid = {}
@@ -693,6 +695,69 @@
     const hit = oImgs.find((im) => +im.dataset.index === oCount)
     oImgs.forEach((im) => im.classList.toggle('is-on', im === hit))
     brand.classList.toggle('has-o', !!hit)
+  }
+
+  /* =========================================================
+     NAV — the light pill follows the hovered link and rests on the current section
+     ========================================================= */
+  function initNav() {
+    const nav = $('.js-nav')
+    const wrap = $('.js-nav-links')
+    const ind = $('.js-nav-ind')
+    const links = $$('.nav-link', wrap)
+    let current = null
+    const lightUp = (a) => {
+      links.forEach((l) => l.classList.toggle('is-lit', l === a))
+      if (!a) { ind.style.opacity = 0; return }
+      ind.style.opacity = 1
+      ind.style.width = `${a.offsetWidth}px`
+      ind.style.transform = `translateX(${a.offsetLeft}px)`
+    }
+    links.forEach((a) => a.addEventListener('mouseenter', () => lightUp(a)))
+    wrap.addEventListener('mouseleave', () => lightUp(current))
+
+    // where each link takes you: the work is full screen once the white box has grown (hero 190vh)
+    const hero = $('#hero')
+    const to = {
+      hero: () => 0,
+      work: () => hero.offsetTop + vh(195),
+      process: () => $('.js-p-intro').offsetTop,
+      experience: () => $('#experience').offsetTop,
+      contact: () => $('#waitlist').offsetTop,
+    }
+    $$('[data-go]', nav).forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault()
+      lenis.scrollTo(to[a.dataset.go](), { duration: 1.6 })
+    }))
+
+    // the section you are in keeps the pill
+    const mark = (key) => () => { current = links.find((l) => l.dataset.go === key) || null; lightUp(current) }
+    ScrollTrigger.create({ trigger: hero, start: () => `top top-=${vh(150)}`, endTrigger: '.js-p-intro', end: 'top 50%', invalidateOnRefresh: true, onToggle: (st) => st.isActive && mark('work')(), onLeaveBack: mark(null) })
+    ScrollTrigger.create({ trigger: '.js-p-intro', start: 'top 50%', endTrigger: '#experience', end: 'top 50%', onToggle: (st) => st.isActive && mark('process')() })
+    ScrollTrigger.create({ trigger: '#experience', start: 'top 50%', endTrigger: '#waitlist', end: 'top 50%', onToggle: (st) => st.isActive && mark('experience')() })
+    ScrollTrigger.create({ trigger: '#waitlist', start: 'top 50%', end: 'max', onToggle: (st) => st.isActive && mark('contact')() })
+
+    // like 108.supply the pills flip to dark frost over dark sections: read the colour under the nav
+    const lum = (rgb) => { const m = rgb.match(/[\d.]+/g); if (!m || (m[3] !== undefined && +m[3] < .5)) return null; return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 }
+    let toneQueued = false
+    const tone = () => {
+      toneQueued = false
+      const r = nav.getBoundingClientRect()
+      const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      let L = 1
+      for (const n of stack) {
+        if (n.closest('.site-nav, .sticky-cursor')) continue
+        let e = n, v = null
+        while (e && v === null) { v = lum(getComputedStyle(e).backgroundColor); e = e.parentElement }
+        if (v !== null) { L = v; break }
+      }
+      nav.classList.toggle('is-dark', L < 0.45)
+    }
+    const queueTone = () => { if (!toneQueued) { toneQueued = true; requestAnimationFrame(tone) } }
+    addEventListener('scroll', queueTone, { passive: true }); addEventListener('resize', queueTone); addEventListener('nav:tone', queueTone); tone()
+
+    // the nav steps aside once the footer opens (a case study already sits above it)
+    ScrollTrigger.create({ trigger: '#main', start: 'bottom-=250 bottom', onToggle: (st) => nav.classList.toggle('is-away', st.isActive) })
   }
 
   function initFooter() {
@@ -1005,6 +1070,190 @@
   }
 
   /* =========================================================
+     STICKY CURSOR — spring-follow dot that stretches with speed,
+     snaps behind small links/icons and stretches as it lets go
+     ========================================================= */
+  function initCursor() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    const el = h('div', 'sticky-cursor', '<i></i><b class="cur-label t-mono">View<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></b>')
+    el.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(el)
+    const blob = el.firstChild
+    const DOT = 12
+    const p = { x: mouse.x, y: mouse.y }
+    const v = { x: 0, y: 0 }
+    const size = { w: 0, h: 0 }
+    let target = null // element the dot is stuck to
+    let mode = 'free' // free | stick | hide | off | view
+    const VIEW = 104 // the "View" button size
+    let shown = false
+
+    const pick = (node) => {
+      if (!(node instanceof Element)) return { mode: 'free', target: null }
+      if (node.closest('.case-backdrop')) return { mode: 'off', target: null }
+      // over the current work photo the dot grows into a "View details" button (a click opens the case)
+      if (node.closest('.g-item.is-current')) return { mode: 'view', target: null }
+      const t = node.closest('a, button, [data-sticky]')
+      if (!t) return { mode: 'free', target: null }
+      const r = t.getBoundingClientRect()
+      // the nav links and the résumé button have their own hover, so the dot steps out of the way
+      if (t.matches('.nav-link, .sq-btn')) return { mode: 'hide', target: null }
+      if (t.classList.contains('is-btn') || r.width > 260 || r.height > 90) return { mode: t.matches('.ui-button') ? 'hide' : 'free', target: null }
+      return { mode: 'stick', target: t }
+    }
+    addEventListener('pointerover', (e) => ({ mode, target } = pick(e.target)), { passive: true })
+    addEventListener('scroll', () => { if (shown) ({ mode, target } = pick(document.elementFromPoint(mouse.x, mouse.y))) }, { passive: true })
+    addEventListener('pointermove', () => { if (!shown) { shown = true; p.x = mouse.x; p.y = mouse.y } }, { passive: true })
+    document.documentElement.addEventListener('pointerleave', () => (shown = false))
+
+    gsap.ticker.add(() => {
+      let tx = mouse.x, ty = mouse.y, tw = DOT, th = DOT
+      let ang = 0, sx = 1, sy = 1
+      if (mode === 'stick' && target && target.isConnected) {
+        const r = target.getBoundingClientRect()
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+        const dx = mouse.x - cx, dy = mouse.y - cy
+        tx = cx + dx * 0.18
+        ty = cy + dy * 0.18
+        const round = r.width / r.height < 1.6
+        tw = round ? Math.max(r.width, r.height) + 18 : r.width + 22
+        th = round ? tw : r.height + 14
+        if (round) {
+          // goo: the blob leans out toward the pointer before it lets go
+          const pull = Math.min(Math.hypot(dx, dy) / tw, 0.6) * 0.5
+          ang = Math.atan2(dy, dx)
+          sx = 1 + pull
+          sy = 1 - pull * 0.45
+        }
+      } else if (mode === 'view' && shown) {
+        tw = th = VIEW
+      } else if (mode === 'hide' || mode === 'off' || !shown) {
+        tw = th = 0
+      }
+      el.classList.toggle('is-view', mode === 'view' && shown)
+      // spring: the big view button is heavier, so it trails and settles with a little overshoot
+      const k = mode === 'view' ? 0.12 : 0.22, damp = mode === 'view' ? 0.74 : 0.62
+      v.x = (v.x + (tx - p.x) * k) * damp
+      v.y = (v.y + (ty - p.y) * k) * damp
+      p.x += v.x
+      p.y += v.y
+      size.w += (tw - size.w) * 0.2
+      size.h += (th - size.h) * 0.2
+      if (mode !== 'stick') {
+        // squash & stretch along the direction of travel (gentler on the big view button)
+        const sp = Math.hypot(v.x, v.y)
+        const s = mode === 'view' ? Math.min(sp / 60, 0.22) : Math.min(sp / 30, 0.55)
+        if (sp > 0.1) ang = Math.atan2(v.y, v.x)
+        sx = 1 + s
+        sy = 1 - s * 0.5
+      }
+      // only the blob turns and stretches, so the label always reads upright
+      el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`
+      blob.style.cssText = `width:${size.w}px;height:${size.h}px;transform:translate(-50%,-50%) rotate(${ang}rad) scale(${sx},${sy})`
+    })
+  }
+
+  /* =========================================================
+     EXPERIENCE — one screen of scroll per job. The white box rolls the
+     years and turns a quarter; the ground goes beige → blue → dark.
+     Names, dates and text are placeholders: replace them.
+     to: null = still there (shows "Now") · [brackets] turn grey · logo: a file path, or '' for initials
+     ========================================================= */
+  const EXP = [
+    { from: 2024, to: null, role: 'Product Designer', company: 'Company Two', logo: '',
+      line: 'Designing end to end at Company Two, [exploring with AI] and shipping with the engineers.' },
+    { from: 2023, to: 2024, role: 'UI/UX Designer', company: 'Company One', logo: '',
+      line: 'Interfaces and flows for web and mobile, [from wireframes] to the final handoff.' },
+    { from: 2022, to: null, role: 'Freelance Designer', company: 'Freelance', logo: '',
+      line: 'Brands, sites and products for clients, [from the first brief] to the shipped build.' },
+  ]
+
+  function initExperience() {
+    const sec = $('.js-xp')
+    if (!sec) return
+    const stage = $('.js-xp-stage'), cellsEl = $('.js-xp-cells'), box = $('.js-xp-box'), boxIn = $('.js-xp-in')
+    const BG = ['#f4f3f0', '#1f6ef1', '#151515'], FG = ['#1a1915', '#ffffff', '#ffffff']
+    const N = EXP.length
+    const pad = (n) => String(n).padStart(2, '0')
+    const until = (e) => e.to ?? 'Now'
+    const initials = (e) => e.company.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+    const logo = (e) => `<span class="xp-logo">${e.logo ? `<img src="${e.logo}" alt="">` : initials(e)}</span>`
+    const roll = (el, val, dir = 1) => {
+      const old = el.lastElementChild
+      if (old && old.innerHTML === String(val)) return
+      const nw = document.createElement('span'); nw.innerHTML = val; el.appendChild(nw)
+      if (!old) return
+      gsap.fromTo(nw, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.8, ease: 'expo.out' })
+      gsap.to(old, { yPercent: -100 * dir, duration: 0.8, ease: 'expo.out', onComplete: () => old.remove() })
+    }
+
+    // the cell grid (as in the process section): whole square cells, lit under the pointer
+    const buildGrid = () => {
+      const cols = innerWidth >= 1024 ? 12 : 6
+      const w = (innerWidth - parseFloat(getComputedStyle(cellsEl).paddingLeft) * 2 - (cols - 1) * 2) / cols
+      const rows = Math.max(3, Math.floor(innerHeight / (w + 2)))
+      cellsEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`
+      cellsEl.innerHTML = '<div class="x-cell"></div>'.repeat(cols * rows)
+    }
+    if (finePointer) {
+      let last
+      stage.addEventListener('mousemove', (e) => {
+        const el = document.elementFromPoint(e.clientX, e.clientY)
+        const cell = el && el.closest('.x-cell')
+        if (!cell || cell === last) return
+        last = cell
+        cell.classList.add('is-lit'); clearTimeout(cell._t)
+        cell._t = setTimeout(() => cell.classList.remove('is-lit'), 90)
+      })
+    }
+
+    // the box turns a quarter while its content turns back, so it always reads upright
+    gsap.set(box, { xPercent: -50, yPercent: -50, rotation: 0 })
+    const spin = () => {
+      if (reduced) return
+      gsap.timeline()
+        .to(box, { rotation: 45, duration: 0.45, ease: 'power2.in' }, 0).to(boxIn, { rotation: -45, duration: 0.45, ease: 'power2.in' }, 0)
+        .to(box, { rotation: 90, duration: 0.45, ease: 'power2.out' }, 0.45).to(boxIn, { rotation: -90, duration: 0.45, ease: 'power2.out' }, 0.45)
+        .set([box, boxIn], { rotation: 0 }, 0.9)
+    }
+
+    const sent = $('.js-xp-sent'), role = $('.js-xp-role'), left = $('.js-xp-left')
+    $('.js-xp-from').innerHTML = `<span class="roll"><span>${EXP[0].from}</span></span>`
+    $('.js-xp-to').innerHTML = `<span class="roll"><span>${until(EXP[0])}</span></span>`
+    let cur = -1
+    const show = (i, dir) => {
+      const e = EXP[i]
+      stage.classList.remove('-c0', '-c1', '-c2'); stage.classList.add(`-c${i % 3}`)
+      // the nav reads the ground under it, so tell it once the colour has settled
+      gsap.to(stage, { backgroundColor: BG[i % 3], color: FG[i % 3], duration: 0.9, ease: 'power2.inOut', onComplete: () => dispatchEvent(new Event('nav:tone')) })
+      if (cur > -1) spin()
+      roll($('.js-xp-from .roll'), e.from, dir); roll($('.js-xp-to .roll'), until(e), dir)
+      $('.js-xp-n').textContent = `${pad(i + 1)} / ${pad(N)}`
+      $('.js-xp-co').innerHTML = `${logo(e)}<span class="xp-co-name">${e.company}</span>`
+      role.textContent = e.role
+      sent.innerHTML = e.line.replace(/\[(.+?)\]/g, '<em>$1</em>')
+      typeOn(sent, { speed: 0.028 }).play()
+      gsap.fromTo(left, { autoAlpha: 0, y: 24 * dir }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' })
+    }
+
+    // one screen per job; the job whose screen holds the middle of the viewport is current
+    const sc = $('.js-xp-scroller')
+    sc.innerHTML = '<div class="xp-step"></div>'.repeat(N)
+    const steps = $$('.xp-step', sc)
+    const check = () => {
+      const mid = innerHeight * 0.5
+      let i = 0
+      steps.forEach((st, k) => { if (st.getBoundingClientRect().top < mid) i = k })
+      if (i === cur) return
+      show(i, i > cur ? 1 : -1); cur = i
+    }
+    buildGrid()
+    ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: check, onRefresh: check })
+    addEventListener('resize', buildGrid)
+    check()
+  }
+
+  /* =========================================================
      BOOT
      ========================================================= */
   const boot = () => {
@@ -1015,9 +1264,12 @@
     initCase()
     initProcessIntro()
     initProcess()
+    initExperience()
     initCuration()
     initWaitlist()
     initFooter()
+    initNav()
+    initCursor()
     ScrollTrigger.refresh()
     // ScrollTrigger hands scroll memory back to the browser; the intro must always start at the top
     ScrollTrigger.clearScrollMemory('manual')

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Telescope — reference rebuild</title>
+  <title>Fahim Anando — Portfolio</title>
 
-  <!-- Fonts: Stack Sans Headline (headings/display), Geist (body), DM Mono (labels) -->
+  <!-- Fonts: Stack Sans Headline (headings/display), Geist (body), Geist (labels) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Geist:wght@100..900&family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind v4 (browser build) -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -24,13 +24,13 @@
       --color-red: #d80000;
       --font-sans: var(--font-body);
       --font-geom: var(--font-display);
-      --font-mono: 'DM Mono', ui-monospace, monospace;
+      --font-mono: 'Geist', system-ui, sans-serif;
       --breakpoint-lg: 64rem;
     }
   </style>
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.14/dist/lenis.css" />
-  <link rel="stylesheet" href="css/site.css?v=52" />
+  <link rel="stylesheet" href="css/site.css?v=66" />
 </head>
 <body class="bg-beige text-ink font-sans antialiased">
 
@@ -52,6 +52,24 @@
       </div>
     </div>
   </div>
+
+  <!-- ===================== NAV: logo — sections — résumé ===================== -->
+  <nav class="site-nav js-nav" aria-label="Main">
+    <a class="nav-pill nav-logo" href="#hero" data-go="hero" aria-label="Fahim Anando, home">Fahim Anando</a>
+    <div class="nav-pill nav-links js-nav-links">
+      <span class="nav-ind js-nav-ind" aria-hidden="true"></span>
+      <a class="nav-link" href="#work" data-go="work">Work</a>
+      <a class="nav-link" href="#process" data-go="process">Process</a>
+      <a class="nav-link" href="#experience" data-go="experience">Experience</a>
+      <a class="nav-link" href="#waitlist" data-go="contact">Contact</a>
+    </div>
+    <!-- conveyor button (from the 404 page) with a download arrow: a square slides in from the left while the other folds away -->
+    <a class="sq-btn t-mono nav-resume" href="assets/resume.pdf" target="_blank" rel="noopener">
+      <span class="sq -in" aria-hidden="true"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></i></span>
+      <span class="sq-label">Resume</span>
+      <span class="sq -out" aria-hidden="true"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></i></span>
+    </a>
+  </nav>
 
   <main id="main">
 
@@ -112,6 +130,21 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"><path d="M5 19 19 5M9 5h10v10"/></svg>
         </div>
       </div>
+    </section>
+
+    <!-- ===================== EXPERIENCE (the white box carries the years; the ground changes colour) ===================== -->
+    <section class="xp js-xp" id="experience" aria-label="Experience">
+      <div class="xp-stage js-xp-stage">
+        <div class="xp-cells js-xp-cells" aria-hidden="true"></div>
+        <div class="xp-hd"><p class="t-mono">Experience</p><h2 class="t-h2">Where I've been</h2></div>
+        <div class="xp-side -l js-xp-left"><div class="xp-co js-xp-co"></div><p class="xp-role js-xp-role"></p></div>
+        <div class="xp-box js-xp-box"><div class="xp-in js-xp-in">
+          <div class="xp-top t-mono"><span></span><span class="js-xp-n">01 / 03</span></div>
+          <div class="xp-year"><span class="ln js-xp-from"></span><span class="ln -to js-xp-to"></span></div>
+        </div></div>
+        <div class="xp-side -r"><p class="xp-sent js-xp-sent"></p></div>
+      </div>
+      <div class="xp-scroller js-xp-scroller"></div>
     </section>
 
     <!-- ===================== CURATE YOUR TASTE ===================== -->
@@ -196,6 +229,6 @@
 
   <script src="js/assets.js?v=19"></script>
   <script src="js/icons.js?v=19"></script>
-  <script src="js/main.js?v=50"></script>
+  <script src="js/main.js?v=65"></script>
 </body>
 </html>

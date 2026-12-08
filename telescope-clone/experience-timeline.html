@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Experience timeline · 3 versions · Telescope</title>
+
+  <!-- Same fonts and tokens as the main page -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter+Tight:wght@400;700&family=Urbanist:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.14/dist/lenis.css" />
+  <link rel="stylesheet" href="css/site.css?v=46" />
+  <link rel="stylesheet" href="css/timeline.css?v=46" />
+</head>
+<body>
+  <a class="tl-logo" href="index.html" aria-label="Telescope, home"><span class="tt-icon" data-icon="Logo"></span></a>
+
+  <!-- ===================== V1 · RAIL — pinned horizontal timeline ===================== -->
+  <section class="tl1 js-tl1" id="v1" aria-label="Experience, version 1">
+    <div class="sticky">
+      <div class="tl1-track js-tl1-track"></div>
+      <div class="tl1-rail grid-padding" aria-hidden="true">
+        <div class="tl1-line"><i class="js-tl1-fill"></i></div>
+        <ol class="tl1-stops t-mono js-tl1-stops"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== V2 · LIST — hover opens a role, a card follows the cursor ===================== -->
+  <section class="tl2 js-tl2 grid-padding" id="v2" aria-label="Experience, version 2">
+    <h2 class="tl2-title">Experience</h2>
+    <div class="tl2-rows js-tl2-rows"></div>
+    <div class="tl2-float js-tl2-float" aria-hidden="true"><div class="tl2-float-in js-tl2-float-in"></div></div>
+  </section>
+
+  <!-- ===================== V3 · DIAL — scroll or drag the tuner ===================== -->
+  <section class="tl3 js-tl3" id="v3" aria-label="Experience, version 3">
+    <div class="sticky js-tl3-sticky">
+      <div class="tl3-copy js-tl3-copy" aria-live="polite"></div>
+      <div class="tl3-needle" aria-hidden="true"></div>
+      <svg class="tl3-dial js-tl3-dial" aria-hidden="true"><g class="js-tl3-rot"></g></svg>
+      <p class="tl3-hint t-mono">Scroll or drag the dial</p>
+    </div>
+  </section>
+
+  <!-- version switcher -->
+  <nav class="tl-switch t-mono" aria-label="Versions">
+    <a href="#v1" class="js-tl-switch">01 Rail</a>
+    <a href="#v2" class="js-tl-switch">02 List</a>
+    <a href="#v3" class="js-tl-switch">03 Dial</a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="js/icons.js?v=46"></script>
+  <script src="js/timeline.js?v=46"></script>
+</body>
+</html>

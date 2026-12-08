@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Telescope — reference rebuild · process v1</title>
+
+  <!-- Fonts: DM Mono is the original; Inter Tight and Urbanist stand in for the licensed Beausite and CM Geom -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter+Tight:wght@400;700&family=Urbanist:wght@400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind v4 (browser build) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-ink: #1a1915;
+      --color-beige: #f4f3f0;
+      --color-stone: #d8d7d1;
+      --color-veil: #cfcdc7;
+      --color-blue: #0671ff;
+      --color-lime: #e3f794;
+      --color-gray: #82868e;
+      --color-red: #d80000;
+      --font-sans: var(--font-body);
+      --font-geom: var(--font-display);
+      --font-mono: 'DM Mono', ui-monospace, monospace;
+      --breakpoint-lg: 64rem;
+    }
+  </style>
+
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.14/dist/lenis.css" />
+  <link rel="stylesheet" href="css/site.css?v=34" />
+</head>
+<body class="bg-beige text-ink font-sans antialiased">
+
+  <!-- ===================== SIGN-IN MODAL ===================== -->
+  <div class="tt-modal" id="signin-modal" aria-hidden="true" role="dialog" aria-label="Sign In">
+    <div class="bg js-modal-close"></div>
+    <div class="inner relative">
+      <button class="ui-button t-mono -yellow is-icon close js-modal-close" aria-label="Close">
+        <div class="btn-inner"><span class="tt-icon is-Close" data-icon="Close"></span></div>
+      </button>
+      <div class="content">
+        <p class="subtitle t-h2">Sign in <br />to your account</p>
+        <form class="form" novalidate>
+          <p class="message t-mono">Hmm, no account found</p>
+          <input class="t-mono" name="email" type="email" placeholder="Email address" autocomplete="off" />
+          <button class="ui-button t-mono -black is-btn" type="submit" data-label="Continue"></button>
+        </form>
+        <span class="tt-icon is-Logo w-[5.5rem]" data-icon="Logo"></span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="hero">
+      <p class="launch desktop t-mono">Currently in Beta</p>
+      <div class="sticky">
+        <div class="title-wrapper">
+          <h1 class="title t-h1" aria-label="Real recommendations by real people">
+            <span class="word fade-out" style="--index:0" aria-hidden="true"><span>Real</span></span>
+            <span class="word fade-out" style="--index:1" aria-hidden="true"><span>recommendations</span></span><br />
+            <span class="word line left" style="--index:2" aria-hidden="true"><span>by</span></span>
+            <span class="word line left" style="--index:3" aria-hidden="true"><span>real</span></span>
+            <span class="word line right" style="--index:4" aria-hidden="true"><span>people</span></span>
+          </h1>
+        </div>
+        <div class="zoom-img">
+          <video class="reel js-hero-video" src="assets/reel.mp4" poster="assets/reel-poster.jpg" muted loop playsinline preload="auto" aria-label="Showreel"></video>
+        </div>
+        <div class="medias js-hero-medias"></div>
+        <p class="launch t-mono mobile">Currently in Beta</p>
+        <div class="scroll">
+          <div class="t-mono label js-scroll-label">Scroll</div>
+          <button class="ui-button t-mono -white is-icon icon js-scroll-btn" aria-label="Scroll down">
+            <div class="btn-inner"><div class="inner"><div></div><div></div></div></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DIAGONAL GALLERY ===================== -->
+    <section class="gallery js-gallery" id="work">
+      <div class="sticky">
+        <header class="g-header grid-padding">
+          <p class="t-mono">Selected work</p>
+          <h2 class="t-h2 js-g-heading">Collections by real people</h2>
+        </header>
+        <div class="g-stage js-g-stage"></div>
+        <div class="g-copy js-g-copy" aria-live="polite"></div>
+        <div class="g-count" aria-hidden="true">
+          <div class="t-huge g-num"><span>0</span><span class="g-roll"><span class="js-g-roll"></span></span></div>
+          <p class="t-mono g-total js-g-total"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROCESS INTRO (heading that hands over to the process) ===================== -->
+    <section class="p-intro js-p-intro" aria-label="How I work">
+      <div class="sticky">
+        <h2 class="pi-title js-pi-title" aria-label="From a fuzzy brief to a product that ships.">
+          <span class="pi-line"><span class="pi-in">From a fuzzy brief</span></span>
+          <span class="pi-line"><span class="pi-in">to a product that ships.</span></span>
+        </h2>
+      </div>
+    </section>
+
+    <!-- ===================== PROCESS (sentence → word grid, one travelling box) ===================== -->
+    <section class="process -v1 js-process" id="process" aria-label="How I work">
+      <div class="sticky js-p-sticky">
+        <div class="p-track js-p-track"></div>
+        <div class="p-box js-p-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"><path d="M5 19 19 5M9 5h10v10"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CURATE YOUR TASTE ===================== -->
+    <section class="curation js-curation"></section>
+
+    <!-- ===================== WAITLIST ===================== -->
+    <section class="waitlist js-waitlist" id="waitlist">
+      <div class="sticky grid-padding">
+        <h2 class="intro-title title t-h1 js-wl-intro" aria-label="No algorithms. No ads. No overwhelm. Just great curation by real people.">
+          <div class="line top">
+            <span class="word">No algorithms.</span><span class="word">No ads.</span><span class="word">No overwhelm.</span>
+          </div>
+          <div class="line bottom">
+            <span class="word">Just</span><span class="word">great</span><span class="word">curation</span><br />
+            <span class="word">by</span><span class="word"><span class="svg-word js-wl-svgword"><svg viewBox="0 0 328 67" fill="none"><path d="M314.698 65.9968C322.707 56.4457 327 45.1096 327 33.5C327 21.8872 322.71 10.5512 314.698 1H13.3018C5.28961 10.5512 1 21.8872 1 33.5C1 45.1128 5.28961 56.4488 13.3018 66H314.702L314.698 65.9968Z" stroke="#1A1915" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round"/></svg><span>real people.</span></span></span>
+          </div>
+        </h2>
+        <div class="waitlist-block js-wl-block">
+          <p class="waitlist-title title t-h1 js-wl-title"></p>
+          <div class="btn js-wl-btn"><a class="ui-button t-mono -black is-btn js-open-signin" href="#signin" data-label="Sign Up"></a></div>
+        </div>
+        <canvas class="js-wl-canvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- blue gradient reveal (video → work) -->
+  <canvas class="reveal js-reveal" aria-hidden="true"></canvas>
+
+  <!-- case study: a frosted sheet that slides over the page; the strip on its left goes back -->
+  <div class="case-view js-case" role="dialog" aria-modal="true" aria-label="Case study" aria-hidden="true">
+    <div class="case-backdrop js-case-backdrop" aria-hidden="true"></div>
+    <article class="case-sheet js-case-panel">
+      <div class="case-scroll js-case-scroll">
+        <div class="case-content js-case-content"></div>
+      </div>
+      <button class="case-icon js-case-back" type="button" aria-label="Back to the work"><img class="js-case-icon" src="assets/reel-poster.jpg" alt=""><span class="undo"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232 144a64.07 64.07 0 0 1-64 64H80a8 8 0 0 1 0-16h88a48 48 0 0 0 0-96H51.31l34.35 34.34a8 8 0 0 1-11.32 11.32l-48-48a8 8 0 0 1 0-11.32l48-48a8 8 0 0 1 11.32 11.32L51.31 80H168a64.07 64.07 0 0 1 64 64Z"/></svg></span></button>
+    </article>
+    <span class="case-cursor js-case-cursor" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232 144a64.07 64.07 0 0 1-64 64H80a8 8 0 0 1 0-16h88a48 48 0 0 0 0-96H51.31l34.35 34.34a8 8 0 0 1-11.32 11.32l-48-48a8 8 0 0 1 0-11.32l48-48a8 8 0 0 1 11.32 11.32L51.31 80H168a64.07 64.07 0 0 1 64 64Z"/></svg></span>
+  </div>
+
+  <!-- ===================== FOOTER / BOTTOM BAR ===================== -->
+  <footer class="app-footer js-footer">
+    <div class="bg"></div>
+    <div class="inner">
+      <div class="top">
+        <div class="buttons extra-buttons">
+          <a href="#" class="t-mono step link" tabindex="-1">Terms of Use</a>
+          <a href="#" class="t-mono step link" tabindex="-1">Privacy Policy</a>
+        </div>
+        <ul class="socials">
+          <li><a href="#" class="t-mono step" tabindex="-1" aria-label="Instagram"><span class="tt-icon is-Instagram" data-icon="Instagram"></span></a></li>
+          <li><a href="#" class="t-mono step" tabindex="-1" aria-label="YouTube"><span class="tt-icon is-Youtube" data-icon="Youtube"></span></a></li>
+          <li><a href="#" class="t-mono step" tabindex="-1" aria-label="X"><span class="tt-icon is-Twitter" data-icon="Twitter"></span></a></li>
+        </ul>
+        <div class="buttons main-buttons">
+          <a href="#signin" class="t-mono link js-open-signin">Login</a>
+          <a class="ui-button t-mono -yellow is-btn js-open-signin" href="#signin" data-label="Sign Up"></a>
+        </div>
+      </div>
+      <p class="launching t-mono step">Currently in Beta</p>
+      <div class="brand js-brand">
+        <span class="tt-icon is-Brand block h-full w-full" data-icon="Brand"></span>
+        <div class="o-anim js-o-anim"></div>
+      </div>
+      <div class="bottom">
+        <div class="buttons extra-buttons">
+          <a href="#" class="t-mono step" tabindex="-1">Terms of Use</a>
+          <a href="#" class="t-mono step" tabindex="-1">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Libraries: GSAP + ScrollTrigger for the scroll choreography, Lenis for smooth scroll, lottie for the "taste" doodle -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollToPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/EasePack.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie_light.min.js"></script>
+
+  <script src="js/assets.js?v=34"></script>
+  <script src="js/icons.js?v=34"></script>
+  <script src="js/main.js?v=34"></script>
+</body>
+</html>

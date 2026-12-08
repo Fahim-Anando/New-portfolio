@@ -178,7 +178,7 @@ h1, h2, h3, h4, h5, h6, .t-h1, .t-h2, .t-h3, .t-h4 { font-family: var(--font-dis
   .hero .media:nth-child(12) { bottom: 46%; left: 7.5%; top: auto; width: 5.2vw; }
 }
 
-/* curator photo that grows out of the gap between "real" and "people" */
+/* the white box that grows out of the gap between "Art" and "connects." */
 .hero .zoom-img, .zoom .zoom-img {
   position: absolute; left: 50%; top: 50%; height: 100lvh; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
@@ -422,7 +422,7 @@ h1, h2, h3, h4, h5, h6, .t-h1, .t-h2, .t-h3, .t-h4 { font-family: var(--font-dis
 @keyframes tw-blink { 50% { opacity: 0; } }
 
 /* =========================================================
-   CURATE YOUR TASTE
+   THE TURN ("Learning to connect")
    ========================================================= */
 .curation { position: relative; z-index: 2; margin-top: -10svh; margin-bottom: -35svh; pointer-events: none; }
 @media (min-width: 1024px) { .curation { margin-top: -50svh; } }
@@ -676,3 +676,7 @@ h1, h2, h3, h4, h5, h6, .t-h1, .t-h2, .t-h3, .t-h4 { font-family: var(--font-dis
   .xp-role { font-size: 8vw; margin-top: .8rem; }
   .xp-sent { font-size: 5vw; min-height: 0; }
 }
+
+/* next chapter: the note under "Say hello" */
+.waitlist .btn { display: flex; flex-direction: column; align-items: center; }
+.waitlist .wl-note { max-width: 27rem; margin-top: 1.4rem; text-align: center; font-size: .95rem; line-height: 1.4; color: var(--c-gray); }

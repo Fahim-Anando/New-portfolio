@@ -139,16 +139,16 @@
   $('.js-g-total').textContent = `/ ${pad(G.length)}`
   gRoll.innerHTML = G.map((_, i) => `<span>${i + 1}</span>`).join('')
   const gItems = G.map((g, i) => {
-    const el = h('figure', 'g-item', `<img src="${g.image}" alt="${g.title}, a collection by ${g.author}" loading="lazy">`)
+    const el = h('figure', 'g-item', `<img src="${g.image}" alt="${g.title}, ${g.tag}" loading="lazy">`)
     el.addEventListener('click', () => (i === gCur ? openCase(i) : gScrollTo(i)))
     gStage.appendChild(el)
     return el
   })
   const copyHTML = (g, i) =>
-    `<div class="g-line"><p class="t-mono">Project ${pad(i + 1)} · ${g.tag}</p></div>` +
+    `<div class="g-line"><p class="t-mono">Chapter ${pad(i + 1)} · ${g.tag}</p></div>` +
     `<div class="g-line"><p class="t-h2">${g.title}</p></div>` +
-    `<div class="g-line"><p class="by">Collection by ${g.author}</p></div>` +
-    `<div class="g-line"><a class="t-mono g-view" href="#case/${g.slug}">View case <span>→</span></a></div>`
+    `<div class="g-line"><p class="by">${g.by}</p></div>` +
+    `<div class="g-line"><a class="t-mono g-view" href="#case/${g.slug}">Read the chapter <span>→</span></a></div>`
   let gCur = -1
 
   // where a photo sits relative to the current one (d = its index minus the current index)
@@ -253,19 +253,17 @@
       <aside class="case-side">
         <h1 class="case-title">${words(g.title)}</h1>
         <div class="case-meta t-mono">
-          <div><p>Project ${pad(i + 1)}</p><p>${g.year}</p></div>
-          <div><p>${g.tag}</p><p>${g.role}</p></div>
+          <div><p>Chapter ${pad(i + 1)}</p><p>${g.tag}</p></div>
+          <div><p>${g.by}</p></div>
         </div>
       </aside>
       <article class="case-main">
-        <figure class="case-hero js-case-hero"><img src="${g.image}" alt="${g.title}, a collection by ${g.author}"></figure>
+        <figure class="case-hero js-case-hero"><img src="${g.image}" alt="${g.title}, ${g.tag}"></figure>
         <p class="case-lead t-h2">${g.intro}</p>
         <div class="case-figs">
-          <figure><div class="case-fig"><img src="${g.mobileImage}" alt="" loading="lazy"></div></figure>
-          <figure><div class="case-fig"><img src="${g.authorImage}" alt="${g.author}" loading="lazy"></div><figcaption class="case-caption t-mono">Collection by ${g.author}</figcaption></figure>
-          <figure><div class="case-fig -wide"><img src="${g.thumb}" alt="" loading="lazy"></div></figure>
+          ${g.figs.map((f, k) => `<figure><div class="case-fig${k === g.figs.length - 1 ? ' -wide' : ''}"><img src="${f}" alt="" loading="lazy"></div></figure>`).join('')}
         </div>
-        <button class="case-next js-case-next" type="button"><span class="t-mono">Next case · ${pad(((i + 1) % G.length) + 1)}</span><p class="case-next-title">${next.title}</p></button>
+        <button class="case-next js-case-next" type="button"><span class="t-mono">Next chapter · ${pad(((i + 1) % G.length) + 1)}</span><p class="case-next-title">${next.title}</p></button>
       </article>`
     $('.js-case-next', caseContent).addEventListener('click', () => nextCase())
     $('.js-case-icon').src = g.thumb
@@ -534,21 +532,17 @@
   }
 
   /* =========================================================
-     CURATE YOUR TASTE
+     THE TURN ("Learning to connect")
      ========================================================= */
   const curation = $('.js-curation')
-  const sections = ['Curate', 'your', 'taste'].map((word, i) => {
+  const sections = ['Learning', 'to', 'connect'].map((word, i) => {
     const s = h('div', 'section')
-    s.innerHTML = `<div class="section-inner"><div class="el"><div class="t-huge" aria-hidden="true">${[...word].map((c, k) => `<span style="--index:${k}">${c}</span>`).join('')}</div>${i === 2 ? '<div class="doodle"></div>' : ''}<p class="sr-only">${word}</p></div></div>`
+    s.innerHTML = `<div class="section-inner"><div class="el"><div class="t-huge" aria-hidden="true">${[...word].map((c, k) => `<span style="--index:${k}">${c}</span>`).join('')}</div><p class="sr-only">${word}</p></div></div>`
     curation.appendChild(s)
     return s
   })
 
   function initCuration() {
-    let anim
-    if (window.lottie) {
-      anim = lottie.loadAnimation({ container: $('.doodle', sections[2]), renderer: 'svg', path: A.lottie, loop: true, autoplay: false })
-    }
     sections.forEach((s, i) => {
       gsap.fromTo(s, { yPercent: 25 }, { yPercent: -50, ease: 'none', scrollTrigger: { trigger: s, start: 'top-=50% bottom', end: 'bottom-=50% top', scrub: true, invalidateOnRefresh: true } })
       const el = $('.el', s)
@@ -567,10 +561,6 @@
           .to(cs, { y: 0, yPercent: 0, stagger: 0.1, duration: 0.5, ease: 'power1.out' }, 0)
       })
     })
-    ScrollTrigger.create({
-      trigger: sections[2], start: 'top-=25% bottom', end: 'bottom top',
-      onToggle: (st) => anim && (st.isActive ? anim.play() : anim.pause()),
-    })
   }
 
   /* =========================================================
@@ -581,7 +571,7 @@
   const wlBlock = $('.js-wl-block')
   const wlTitle = $('.js-wl-title')
   const wlBtn = $('.js-wl-btn')
-  "Let's build something together".split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
+  "Let's write the next chapter".split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
   const canvas = $('.js-wl-canvas')
   const ctx = canvas.getContext('2d')
   const grid = {}
@@ -642,8 +632,8 @@
 
   function initWaitlist() {
     sizeCanvas()
-    // load the 72 hero images for the field (they decode in the background)
-    pool = gsap.utils.shuffle(A.heroSets.flatMap((s) => Array.from({ length: 6 }, (_, i) => ({ url: A.heroImage(s.id, i), ratio: s.ratio }))))
+    // the field reuses the hero images, six times each (they decode in the background)
+    pool = gsap.utils.shuffle(A.heroSets.flatMap((s) => Array.from({ length: 6 }, () => ({ url: A.heroImage(s.id), ratio: s.ratio }))))
     pool.forEach((p) => {
       const im = new Image()
       im.onload = () => (p.img = im)
@@ -680,22 +670,6 @@
      ========================================================= */
   const footer = $('.js-footer')
   const brand = $('.js-brand')
-  const oAnim = $('.js-o-anim')
-  const oImgs = A.footerO.map((o) => {
-    const im = h('img', o.cls)
-    im.src = o.src
-    im.alt = ''
-    im.dataset.index = o.index
-    oAnim.appendChild(im)
-    return im
-  })
-  let oTick, oCount = 0
-  const showO = () => {
-    oCount = (oCount + 1) % 12
-    const hit = oImgs.find((im) => +im.dataset.index === oCount)
-    oImgs.forEach((im) => im.classList.toggle('is-on', im === hit))
-    brand.classList.toggle('has-o', !!hit)
-  }
 
   /* =========================================================
      NAV — the light pill follows the hovered link and rests on the current section
@@ -762,11 +736,6 @@
 
   function initFooter() {
     const main = $('#main')
-    ScrollTrigger.create({
-      trigger: main, start: 'bottom-=200 bottom', end: 'max',
-      onEnter: () => (oTick = setInterval(showO, 700)),
-      onLeaveBack: () => (clearInterval(oTick), brand.classList.remove('has-o')),
-    })
     gsap.timeline({
       scrollTrigger: { trigger: main, start: () => `bottom-=${innerHeight} bottom`, end: 'bottom-=200 bottom', scrub: true, invalidateOnRefresh: true },
       onStart: () => gsap.set(waitlist, { pointerEvents: 'none' }),
@@ -780,32 +749,6 @@
       onEnter: () => footer.classList.add('is-expanded'), onLeaveBack: () => footer.classList.remove('is-expanded'),
     })
   }
-
-  /* =========================================================
-     SIGN-IN MODAL (inert: nothing is submitted anywhere)
-     ========================================================= */
-  const modal = $('#signin-modal')
-  const openModal = (e) => {
-    e && e.preventDefault()
-    modal.classList.add('-active')
-    modal.setAttribute('aria-hidden', 'false')
-    lenis.stop()
-    setTimeout(() => $('input', modal).focus(), 300)
-  }
-  const closeModal = () => {
-    modal.classList.remove('-active')
-    modal.setAttribute('aria-hidden', 'true')
-    $('form', modal).classList.remove('error')
-    lenis.start()
-  }
-  $$('.js-open-signin').forEach((b) => b.addEventListener('click', openModal))
-  $$('.js-modal-close', modal).forEach((b) => b.addEventListener('click', closeModal))
-  addEventListener('keydown', (e) => e.key === 'Escape' && modal.classList.contains('-active') && closeModal())
-  $('form', modal).addEventListener('submit', (e) => {
-    e.preventDefault()
-    e.currentTarget.classList.add('error')
-  })
-  $('input', modal).addEventListener('input', () => $('form', modal).classList.remove('error'))
 
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches
 
@@ -840,12 +783,12 @@
      the big word's letters and floats a photo over the grey words.
      ========================================================= */
   const PARTS = [
-    { name: 'Design brief &amp; exploration', lines: ['Every project starts', 'with [] <em>listening,</em> a sharp', 'brief and <em>wide exploration.</em>'],
-      word: 'Explore', tiles: ['Discovery', 'Brief', 'Research', 'Moodboards', 'Sketches', 'User flows', 'Direction'] },
-    { name: 'Design &amp; development', lines: ['Ideas turn into', '<em>real screens,</em> then []', 'clean and <em>robust code.</em>'],
-      word: 'Build', tiles: ['UX/UI design', 'Design system', 'Prototypes', 'Front end', 'GSAP', 'Tailwind', 'CMS'] },
-    { name: 'Test &amp; ship', lines: ['Tested with <em>care,</em>', 'polished [] in detail', 'and <em>shipped with confidence.</em>'],
-      word: 'Ship', tiles: ['Usability', 'QA', 'Accessibility', 'Performance', 'Launch', 'Handoff', 'Iterate'] },
+    { name: 'Brief &amp; exploration', lines: ['First I <em>listen.</em>', 'Then I write [] the brief', 'and <em>sketch it wide.</em>'],
+      word: 'Explore', tiles: ['Interviews', 'Brief', 'Research', 'Moodboards', 'Sketches', 'User flows', 'Direction'] },
+    { name: 'Design &amp; front end', lines: ['The sketches turn into', '<em>real screens,</em> then []', '<em>real code.</em>'],
+      word: 'Build', tiles: ['UX/UI', 'Design system', 'Tokens', 'Prototypes', 'Astro', 'React', 'Tailwind'] },
+    { name: 'Test &amp; ship', lines: ['I watch <em>real people</em> use it,', 'fix [] where they trip,', 'then <em>ship it.</em>'],
+      word: 'Ship', tiles: ['Usability tests', 'QA', 'Accessibility', 'Performance', 'Launch', 'Handoff', 'Iterate'] },
   ]
   // brand colours: beige, then the brand blue, then the brand dark
   const P_BG = ['#f4f3f0', '#1f6ef1', '#151515']
@@ -967,7 +910,7 @@
       const isDark = () => { const m = String(gsap.getProperty(sticky, 'backgroundColor')).match(/\d+/g); return m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 140 }
       tl.eventCallback('onUpdate', () => {
         typeCheck(typeST) // runs after the track has moved
-        // the fixed "Currently in Beta" label turns white while the track sits on the blue or dark part
+        // the fixed "now reading" label turns white while the track sits on the blue or dark part
         if (launch) launch.classList.toggle('is-white', tl.scrollTrigger.isActive && isDark())
       })
       tl.fromTo(track, { x: 0 }, { x: 0, duration: 0.6 }, 0)
@@ -1156,16 +1099,15 @@
   /* =========================================================
      EXPERIENCE — one screen of scroll per job. The white box rolls the
      years and turns a quarter; the ground goes beige → blue → dark.
-     Names, dates and text are placeholders: replace them.
-     to: null = still there (shows "Now") · [brackets] turn grey · logo: a file path, or '' for initials
+          to: null = still there (shows "Now") · [brackets] turn grey · logo: a file path, or '' for initials
      ========================================================= */
   const EXP = [
-    { from: 2024, to: null, role: 'Product Designer', company: 'Company Two', logo: '',
-      line: 'Designing end to end at Company Two, [exploring with AI] and shipping with the engineers.' },
-    { from: 2023, to: 2024, role: 'UI/UX Designer', company: 'Company One', logo: '',
-      line: 'Interfaces and flows for web and mobile, [from wireframes] to the final handoff.' },
-    { from: 2022, to: null, role: 'Freelance Designer', company: 'Freelance', logo: '',
-      line: 'Brands, sites and products for clients, [from the first brief] to the shipped build.' },
+    { from: 2024, to: null, role: 'Product Designer', company: 'Startise', mark: 'ST', logo: '',
+      line: 'Designing for people who run sites and stores, on xCloud and StoreSEO, [and building some of it myself.]' },
+    { from: 2023, to: 2024, role: 'Product Designer', company: 'InNeed Intelligent Cloud', mark: 'IN', logo: '',
+      line: 'Designed the whole HomeGrown web app for UNC-Chapel Hill, [for families of young children with Down syndrome.]' },
+    { from: 2022, to: 2023, role: 'Web Designer', company: 'Freelance', mark: 'F', logo: '',
+      line: 'Sites and product UI for 10+ clients, [from the first layout to the live site.]' },
   ]
 
   function initExperience() {
@@ -1176,7 +1118,7 @@
     const N = EXP.length
     const pad = (n) => String(n).padStart(2, '0')
     const until = (e) => e.to ?? 'Now'
-    const initials = (e) => e.company.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+    const initials = (e) => e.mark || e.company.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
     const logo = (e) => `<span class="xp-logo">${e.logo ? `<img src="${e.logo}" alt="">` : initials(e)}</span>`
     const roll = (el, val, dir = 1) => {
       const old = el.lastElementChild
@@ -1254,6 +1196,27 @@
   }
 
   /* =========================================================
+     NOW READING: the fixed label in the corner says which part of the
+     story is on screen; in the work it counts the chapters
+     ========================================================= */
+  function initReading() {
+    const labels = $$('.launch')
+    if (!labels.length) return
+    const parts = [
+      ['.js-p-intro', 'The method'], ['.js-xp', 'Backstory'], ['.js-curation', 'The turn'], ['.js-waitlist', 'Next chapter'],
+    ].map(([s, t]) => [$(s), t]).filter(([el]) => el)
+    let last = ''
+    const update = () => {
+      let t = 'Product designer & design engineer'
+      if (scrollY > vh(170)) t = `Now reading · Chapter ${pad(Math.max(gCur, 0) + 1)}`
+      const mid = innerHeight * 0.5
+      parts.forEach(([el, name]) => { if (el.getBoundingClientRect().top < mid) t = `Now reading · ${name}` })
+      if (t !== last) { last = t; labels.forEach((l) => (l.textContent = t)) }
+    }
+    gsap.ticker.add(update) // the gallery's chapter can change without a scroll event
+  }
+
+  /* =========================================================
      BOOT
      ========================================================= */
   const boot = () => {
@@ -1270,6 +1233,7 @@
     initFooter()
     initNav()
     initCursor()
+    initReading()
     ScrollTrigger.refresh()
     // ScrollTrigger hands scroll memory back to the browser; the intro must always start at the top
     ScrollTrigger.clearScrollMemory('manual')

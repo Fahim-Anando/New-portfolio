@@ -7,8 +7,9 @@ body { margin: 0; overflow: hidden; background: var(--c-beige); color: var(--c-b
 .nf { position: relative; height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: var(--grid-margin); box-sizing: border-box; }
 
 .nf-top { display: flex; align-items: center; justify-content: space-between; padding: .4rem .35rem 0; }
-.nf-logo { display: block; width: 6.2rem; height: 1.3rem; }
-.nf-logo .tt-icon { width: 100%; height: 100%; }
+.nf-logo { display: flex; align-items: center; gap: .55rem; height: 1.6rem; }
+.nf-mark { display: block; width: 1.6rem; height: 1.6rem; }
+.nf-logo .tt-icon { display: block; width: 6.2rem; height: 1.3rem; }
 
 .nf-stage { display: grid; place-items: center; min-height: 0; }
 .nf-grid {
@@ -49,7 +50,7 @@ body { margin: 0; overflow: hidden; background: var(--c-beige); color: var(--c-b
 .sq { position: relative; flex: none; height: var(--sq); width: var(--sq); border-radius: .18rem; overflow: hidden; color: var(--c-black);
   transition: width .5s var(--ease); }
 .sq.-out { background: var(--c-white); }
-.sq.-in { width: 0; background: var(--c-yellow); }
+.sq.-in { width: 0; background: var(--c-white); }
 /* the arrow keeps its size and rides the edge, so the square opens and folds around it */
 .sq i { position: absolute; top: 50%; width: var(--sq); height: var(--sq); transform: translateY(-50%); }
 .sq.-in i { right: 0; }
@@ -61,3 +62,9 @@ body { margin: 0; overflow: hidden; background: var(--c-beige); color: var(--c-b
   .sq-btn:hover .sq.-out, .sq-btn:focus-visible .sq.-out { width: 0; }
 }
 .sq-btn:focus-visible { outline: 2px solid var(--c-black); outline-offset: 3px; }
+
+/* same as the site: hover turns the whole button blue, a white square with an arrow slides in */
+.sq-btn { transition: background-color .5s cubic-bezier(.65,.05,.36,1); }
+.sq i::before { clip-path: none; width: .95rem; height: .95rem; transform: translate(-50%, -50%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (hover: hover) { .sq-btn:hover, .sq-btn:focus-visible { background: #1f6ef1; } }

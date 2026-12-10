@@ -49,20 +49,33 @@
      ========================================================= */
   const hero = $('#hero')
   const mediasEl = $('.js-hero-medias')
-  const medias = A.heroSets.map((set) => {
+  // ?hero=<name> swaps in another set of tiles (drawn ones carry html, picture ones a src)
+  // ?hero=<concept> is a different hero altogether: no tiles, the concept draws into .hero-stage (js/hero/<name>.js)
+  const heroConcept = (window.HERO_CONCEPTS || {})[document.documentElement.dataset.hero]
+  // a concept with keepTiles (mix) draws behind the usual tiles instead of replacing them
+  const heroTiles = heroConcept ? (heroConcept.keepTiles ? A.heroMix || A.heroSets : []) : (window.HERO_TILES || {})[document.documentElement.dataset.hero] || A.heroSets
+  const medias = heroTiles.map((set) => {
     const m = h('div', 'media')
     m.idx = gsap.utils.random(0, 5, 1)
-    m.innerHTML = `<div class="img"><img src="${A.heroImage(set.id, m.idx)}" alt=""></div><div class="hover"></div>`
+    m.style.setProperty('--ar', set.ratio) // the tile takes the picture's shape
+    const src = set.src || (set.id && A.heroImage(set.id, m.idx))
+    m.innerHTML = `<div class="img">${set.html ? `<div class="ht">${set.html}</div>` : `<img src="${src}" alt="">`}</div><div class="hover"></div>`
     const hover = m.lastElementChild
     const img = m.firstElementChild
-    hover.addEventListener('mouseenter', () => (hover.bounds = hover.getBoundingClientRect()))
+    hover.addEventListener('mouseenter', () => {
+      hover.bounds = hover.getBoundingClientRect()
+      hero.dispatchEvent(new CustomEvent('hero:tile', { detail: set })) // mix: the dots build this tile's drawing
+    })
     hover.addEventListener('mousemove', (e) => {
       const b = hover.bounds
       if (!b) return
       gsap.to(img, { x: (e.clientX - (b.left + b.width / 2)) * 0.3, y: (e.clientY - (b.top + b.height / 2)) * 0.3, duration: 0.5, ease: 'power2.out' })
     })
-    hover.addEventListener('mouseleave', () => gsap.to(img, { x: 0, y: 0, duration: 0.5, ease: 'power2.out' }))
-    hover.addEventListener('click', () => {
+    hover.addEventListener('mouseleave', () => {
+      gsap.to(img, { x: 0, y: 0, duration: 0.5, ease: 'power2.out' })
+      hero.dispatchEvent(new CustomEvent('hero:tile', { detail: null }))
+    })
+    if (set.id) hover.addEventListener('click', () => {
       m.idx = (m.idx + 1) % 6
       const next = h('img')
       next.src = A.heroImage(set.id, m.idx)
@@ -78,7 +91,7 @@
   // a plain white box grows out of the gap between "by real" and "people" (see .zoom-img)
 
   function initHero() {
-    lenis.stop()
+    // scrolling works from the first frame: the intro keeps playing underneath, it never holds the page
     const T = [2, 1, 3, 1, 1, 3, 1, 2, 1.5, 1, 2, 1]
     let C = 1.25
     const E = isDesktop() ? ((C = 1.5), -innerHeight * 0.5) : -innerHeight * 0.35
@@ -93,9 +106,19 @@
     heroTitle.classList.add('is-typed')
     typeOn(heroTitle, { speed: 0.05 }).play({ delay: 0.6 })
 
+    if (heroConcept) {
+      const stage = h('div', `hero-stage hc-${document.documentElement.dataset.hero}`)
+      heroConcept.keepTiles ? mediasEl.before(stage) : mediasEl.replaceWith(stage)
+      const dark = document.documentElement.classList.contains('hero-dark')
+      heroConcept.mount(stage, {
+        hero, title: heroTitle, dark, gsap, ScrollTrigger, desktop: isDesktop(),
+        reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        visible: () => scrollY < innerHeight * 2.1, // past this the work section covers the hero
+      })
+    }
     const shuffled = gsap.utils.shuffle([...medias])
-    gsap.to(shuffled, { opacity: 1, ease: 'power1.out', duration: 1, delay: 0.35, stagger: { amount: 1 } })
-    gsap.to(shuffled, {
+    if (medias.length) gsap.to(shuffled, { opacity: 1, ease: 'power1.out', duration: 1, delay: 0.35, stagger: { amount: 1 } })
+    if (medias.length) gsap.to(shuffled, {
       z: 0, ease: 'circ.out', duration: 2, delay: 0.35, stagger: { amount: 1 },
       onComplete: () => {
         medias.forEach((m, i) =>
@@ -104,7 +127,6 @@
             scrollTrigger: { trigger: hero, start: 'top top', end: () => `top+=${vh(150)} top`, scrub: 0.5 + Math.random() * 0.5, invalidateOnRefresh: true },
           }),
         )
-        if (!caseEl.classList.contains('is-open')) lenis.start() // a #case link may already be open
       },
     })
 
@@ -112,8 +134,26 @@
     const at = (n) => () => `top+=${vh(n)} top`
     gsap.to('.hero .fade-out > span', { opacity: 0, scrollTrigger: st('top top', at(25)) })
     gsap.to(hero, { '--p1': 1, ease: 'none', scrollTrigger: st('top top', at(35)) })
+    // the line is centred as a whole, so the space between "Art" and "connects." sits off-centre;
+    // --gx is how far to slide both words so that space is where the white box grows (layout sizes, not transforms)
+    const setGap = () => {
+      const [a, b] = document.querySelectorAll('.hero .word.line')
+      if (!a || !b || !a.offsetWidth) return
+      const lineMid = (a.offsetLeft + b.offsetLeft + b.offsetWidth) / 2
+      const gapMid = (a.offsetLeft + a.offsetWidth + b.offsetLeft) / 2
+      hero.style.setProperty('--gx', `${Math.round(lineMid - gapMid)}px`)
+    }
+    setGap()
+    if (document.fonts) document.fonts.ready.then(setGap)
+    addEventListener('resize', setGap)
     // 40→190vh: the white box grows to 100vw × 100vh; at 200vh it is the work section (no extra scroll)
     gsap.to([hero, $('.js-gallery')], { '--p2': 1, ease: 'power1.inOut', scrollTrigger: st(at(40), at(190)) })
+    // ?dark preview: the corner label stays light until the white box has grown past it
+    if (document.documentElement.classList.contains('hero-dark')) {
+      ScrollTrigger.create({ trigger: hero, start: 'top top', end: at(120), onToggle: (s) => document.documentElement.classList.toggle('in-hero', s.isActive) })
+      // the nav reads its tone on scroll; read it again once the intro has cleared so it starts dark
+      ;[600, 2000].forEach((t) => setTimeout(() => dispatchEvent(new Event('nav:tone')), t))
+    }
 
 
     const launch = $('.launch.desktop')
@@ -141,6 +181,14 @@
   const gItems = G.map((g, i) => {
     const el = h('figure', 'g-item', `<img src="${g.image}" alt="${g.title}, ${g.tag}" loading="lazy">`)
     el.addEventListener('click', () => (i === gCur ? openCase(i) : gScrollTo(i)))
+    // like the hero tiles: the picture leans toward the cursor (slightly enlarged, so its edges never show)
+    const pic = el.firstElementChild
+    el.addEventListener('mousemove', (e) => {
+      const b = el.getBoundingClientRect()
+      const rx = (e.clientX - (b.left + b.width / 2)) / (b.width / 2), ry = (e.clientY - (b.top + b.height / 2)) / (b.height / 2)
+      gsap.to(pic, { xPercent: rx * 3.5, yPercent: ry * 3.5, scale: 1.1, duration: 0.6, ease: 'power2.out', overwrite: 'auto' })
+    })
+    el.addEventListener('mouseleave', () => gsap.to(pic, { xPercent: 0, yPercent: 0, scale: 1, duration: 0.6, ease: 'power2.out', overwrite: 'auto' }))
     gStage.appendChild(el)
     return el
   })
@@ -148,7 +196,7 @@
     `<div class="g-line"><p class="t-mono">Chapter ${pad(i + 1)} · ${g.tag}</p></div>` +
     `<div class="g-line"><p class="t-h2">${g.title}</p></div>` +
     `<div class="g-line"><p class="by">${g.by}</p></div>` +
-    `<div class="g-line"><a class="t-mono g-view" href="#case/${g.slug}">Read the chapter <span>→</span></a></div>`
+    `<div class="g-line"><a class="sq-btn t-mono -sm g-view" href="#case/${g.slug}"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">Read the chapter</span><span class="sq -out" aria-hidden="true"><i></i></span></a></div>`
   let gCur = -1
 
   // where a photo sits relative to the current one (d = its index minus the current index)
@@ -156,8 +204,10 @@
     const desk = isDesktop()
     if (desk) {
       if (d === 0) return { x: -vw(8), y: 0, scale: 1, autoAlpha: 1, zIndex: 3 }
-      if (d === -1) return { x: -vw(30), y: -vh(30), scale: 0.2, autoAlpha: 1, zIndex: 2 }
-      if (d === 1) return { x: vw(34), y: vh(30), scale: 0.2, autoAlpha: 1, zIndex: 2 }
+      // the previous photo's top sits on the heading line, the next one's bottom on the number line (see gAlign)
+      const gh = parseFloat(gStage.parentElement.style.getPropertyValue('--g-h')) || vh(64)
+      if (d === -1) return { x: -vw(30), y: -gh * 0.4, scale: 0.2, autoAlpha: 1, zIndex: 2 }
+      if (d === 1) return { x: vw(34), y: gh * 0.4, scale: 0.2, autoAlpha: 1, zIndex: 2 }
       return d < 0 ? { x: -vw(52), y: -vh(56), scale: 0.12, autoAlpha: 0, zIndex: 1 } : { x: vw(54), y: vh(56), scale: 0.12, autoAlpha: 0, zIndex: 1 }
     }
     // phone: the queue stacks, copy sits under the photo, the previous one leaves up-left
@@ -209,6 +259,29 @@
     e.preventDefault()
     openCase(gCur)
   })
+
+  // desktop: the photo runs from the top of the "Chapters" letters to the bottom of the big number,
+  // so its edges line up with them (measured from the glyphs, not the text boxes)
+  const glyphs = (el, text) => {
+    const cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d')
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+    const m = c.measureText(text), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize)
+    const base = (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent
+    return { top: base - m.actualBoundingBoxAscent, base } // from the top of the element's first line
+  }
+  const sticky = $('.sticky', gallery)
+  function gAlign() {
+    if (!isDesktop()) return sticky.style.removeProperty('--g-top'), sticky.style.removeProperty('--g-h')
+    const h2 = $('.g-header .t-h2', gallery), num = $('.g-num', gallery)
+    const off = (el) => { let y = 0; for (let e = el; e && e !== sticky; e = e.offsetParent) y += e.offsetTop; return y }
+    const top = off(h2) + glyphs(h2, 'C').top
+    const bottom = off(num) + glyphs(num, '0').base
+    sticky.style.setProperty('--g-top', `${Math.round(top)}px`)
+    sticky.style.setProperty('--g-h', `${Math.round(bottom - top)}px`)
+  }
+  gAlign()
+  if (document.fonts) document.fonts.ready.then(() => { gAlign(); gCur > -1 && ScrollTrigger.refresh() })
+  addEventListener('resize', () => { gAlign(); if (gCur > -1) { const i = gCur; gCur = -1; gGo(i, true) } })
 
   function initGallery() {
     gGo(0, true)
@@ -532,47 +605,21 @@
   }
 
   /* =========================================================
-     THE TURN ("Learning to connect")
-     ========================================================= */
-  const curation = $('.js-curation')
-  const sections = ['Learning', 'to', 'connect'].map((word, i) => {
-    const s = h('div', 'section')
-    s.innerHTML = `<div class="section-inner"><div class="el"><div class="t-huge" aria-hidden="true">${[...word].map((c, k) => `<span style="--index:${k}">${c}</span>`).join('')}</div><p class="sr-only">${word}</p></div></div>`
-    curation.appendChild(s)
-    return s
-  })
-
-  function initCuration() {
-    sections.forEach((s, i) => {
-      gsap.fromTo(s, { yPercent: 25 }, { yPercent: -50, ease: 'none', scrollTrigger: { trigger: s, start: 'top-=50% bottom', end: 'bottom-=50% top', scrub: true, invalidateOnRefresh: true } })
-      const el = $('.el', s)
-      let cs = $$('.t-huge span', s)
-      if (i === 1) cs = cs.reverse()
-      gsap.matchMedia().add({ desk: `(min-width: ${LG}px)`, mob: `(max-width: ${LG - 1}px)` }, (ctx) => {
-        const desk = ctx.conditions.desk
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: s, scrub: true,
-            start: desk ? (i === 2 ? 'top-=5% bottom' : 'top-=25% bottom') : 'top 90%',
-            end: desk ? (i === 2 ? 'top+=40% bottom' : 'top+=25% bottom') : 'top+=35% 90%',
-          },
-        })
-          .to(el, { x: 0, xPercent: 0, duration: 1, ease: 'power1.out' }, 0)
-          .to(cs, { y: 0, yPercent: 0, stagger: 0.1, duration: 0.5, ease: 'power1.out' }, 0)
-      })
-    })
-  }
-
-  /* =========================================================
      WAITLIST (+ image-field canvas)
      ========================================================= */
   const waitlist = $('.js-waitlist')
+  // ?contact=<name>: another contact version draws into an empty stage here instead (js/contact/<name>.js)
+  const contactConcept = (window.CONTACT_CONCEPTS || {})[document.documentElement.dataset.contact]
+  if (contactConcept) {
+    waitlist.className = `waitlist js-waitlist cc cc-${document.documentElement.dataset.contact}`
+    waitlist.innerHTML = '<div class="cc-stage"></div>'
+  }
   const wlIntro = $('.js-wl-intro')
   const wlBlock = $('.js-wl-block')
   const wlTitle = $('.js-wl-title')
   const wlBtn = $('.js-wl-btn')
-  "Let's write the next chapter".split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
-  const canvas = $('.js-wl-canvas')
+  if (wlTitle) "Let's write the next chapter".split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
+  const canvas = $('.js-wl-canvas') || document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   const grid = {}
   const force = { s: 0 }
@@ -631,6 +678,16 @@
     gsap.to(force, { s: 0, duration: 0.6, ease: 'power2.out', overwrite: true, onComplete: () => (gsap.ticker.remove(drawField), (drawing = false), ctx.clearRect(0, 0, innerWidth, innerHeight)) })
 
   function initWaitlist() {
+    if (contactConcept) {
+      const socials = $$('.socials a', $('.js-footer')).map((a) => ({ label: a.textContent.trim(), href: a.getAttribute('href') }))
+      contactConcept.mount($('.cc-stage', waitlist), {
+        section: waitlist, gsap, ScrollTrigger, lenis, mouse,
+        email: 'fahim.anando@gmail.com', resume: 'assets/resume.pdf', socials, city: 'Dhaka', timeZone: 'Asia/Dhaka',
+        images: A.heroSets.map((s) => ({ src: A.heroImage(s.id), ratio: s.ratio })),
+        desktop: isDesktop(), touch: isTouch, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      })
+      return
+    }
     sizeCanvas()
     // the field reuses the hero images, six times each (they decode in the background)
     pool = gsap.utils.shuffle(A.heroSets.flatMap((s) => Array.from({ length: 6 }, () => ({ url: A.heroImage(s.id), ratio: s.ratio }))))
@@ -742,7 +799,7 @@
       onReverseComplete: () => gsap.set(waitlist, { pointerEvents: '' }),
     })
       .to(waitlist, { backgroundColor: '#d8d7d1', duration: 1, ease: 'none' }, 0)
-      .to(wlBlock, { opacity: 0, duration: 1, ease: 'power2.out' }, 0)
+      .to(wlBlock || $('.cc-stage', waitlist), { opacity: 0, duration: 1, ease: 'power2.out' }, 0)
       .to(footer, { '--p': 1, duration: 1, ease: 'power2.inOut' }, 0)
     ScrollTrigger.create({
       trigger: main, start: 'bottom-=250 bottom', invalidateOnRefresh: true,
@@ -911,7 +968,7 @@
       tl.eventCallback('onUpdate', () => {
         typeCheck(typeST) // runs after the track has moved
         // the fixed "now reading" label turns white while the track sits on the blue or dark part
-        if (launch) launch.classList.toggle('is-white', tl.scrollTrigger.isActive && isDark())
+        if (launch) launch.classList.toggle('is-white', !!(tl.scrollTrigger && tl.scrollTrigger.isActive) && isDark())
       })
       tl.fromTo(track, { x: 0 }, { x: 0, duration: 0.6 }, 0)
       const hold = fly(() => slot(0), 0, () => slot(0), 0)
@@ -1018,7 +1075,7 @@
      ========================================================= */
   function initCursor() {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const el = h('div', 'sticky-cursor', '<i></i><b class="cur-label t-mono">View<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></b>')
+    const el = h('div', 'sticky-cursor', '<i></i><b class="cur-label t-mono">View</b>')
     el.setAttribute('aria-hidden', 'true')
     document.body.appendChild(el)
     const blob = el.firstChild
@@ -1132,10 +1189,17 @@
     // the cell grid (as in the process section): whole square cells, lit under the pointer
     const buildGrid = () => {
       const cols = innerWidth >= 1024 ? 12 : 6
-      const w = (innerWidth - parseFloat(getComputedStyle(cellsEl).paddingLeft) * 2 - (cols - 1) * 2) / cols
-      const rows = Math.max(3, Math.floor(innerHeight / (w + 2)))
+      const w = (innerWidth - (cols - 1) * 2) / cols // edge to edge, so no bare strip down either side
+      // an even number of rows, overflowing top and bottom alike: a grid line then runs through the centre both ways
+      let rows = Math.max(4, Math.ceil(innerHeight / (w + 2)))
+      if (rows % 2) rows++
       cellsEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`
       cellsEl.innerHTML = '<div class="x-cell"></div>'.repeat(cols * rows)
+      // the white box sits on the grid: four cells square when they fit, otherwise two
+      if (cols === 12) {
+        const n = 4 * w + 6 <= innerHeight * 0.7 ? 4 : 2
+        stage.style.setProperty('--xp-box', `${n * w + (n - 1) * 2}px`)
+      } else stage.style.removeProperty('--xp-box')
     }
     if (finePointer) {
       let last
@@ -1203,7 +1267,7 @@
     const labels = $$('.launch')
     if (!labels.length) return
     const parts = [
-      ['.js-p-intro', 'The method'], ['.js-xp', 'Backstory'], ['.js-curation', 'The turn'], ['.js-waitlist', 'Next chapter'],
+      ['.js-p-intro', 'The method'], ['.js-xp', 'Backstory'], ['.js-waitlist', 'Next chapter'],
     ].map(([s, t]) => [$(s), t]).filter(([el]) => el)
     let last = ''
     const update = () => {
@@ -1228,7 +1292,6 @@
     initProcessIntro()
     initProcess()
     initExperience()
-    initCuration()
     initWaitlist()
     initFooter()
     initNav()

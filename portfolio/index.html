@@ -1,14 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- preview switch: ?dark puts the hero on a dark ground (set before paint so it never flashes light) -->
+<script>
+  // ?hero=tools | ui | crops | glyph | wire swaps the hero's floating pictures for another set (js/hero-tiles.js)
+  // the hero is the mix (pictures with dots behind them, js/hero/mix.js); ?hero=classic brings back the pictures alone
+  const heroParam = new URLSearchParams(location.search).get('hero')
+  const heroSet = heroParam === 'classic' ? '' : heroParam || 'mix'
+  if (heroSet) document.documentElement.dataset.hero = heroSet
+  // ?hero=type | frame | morph | build | line is a whole other hero, not another set of tiles (js/hero/<name>.js)
+  const heroConcept = ['type', 'frame', 'morph', 'build', 'line', 'mix'].includes(heroSet) ? heroSet : ''
+  if (heroConcept) document.write('<link rel="stylesheet" href="css/hero/' + heroConcept + '.css?v=2">')
+  // ?contact=<name> swaps the contact section for another version (js/contact/<name>.js)
+  // the contact section is the chat (js/contact/chat-type.js); ?contact=classic brings back the old one
+  const CONTACTS = ['chat-type']
+  const contactParam = new URLSearchParams(location.search).get('contact')
+  const contactSet = contactParam === 'classic' ? '' : CONTACTS.includes(contactParam) ? contactParam : 'chat-type'
+  if (contactSet) {
+    document.documentElement.dataset.contact = contactSet
+    document.write('<link rel="stylesheet" href="css/contact/' + contactSet + '.css?v=3">')
+  }
+  if (new URLSearchParams(location.search).has('dark')) {
+    document.documentElement.classList.add('hero-dark', 'in-hero')
+    // the dark version: Clash Grotesk headings (Fontshare), Pretendard body, loaded only here
+    document.write('<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600,700&display=swap">')
+    document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">')
+  }
+</script>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Fahim Anando — Product Designer &amp; Design Engineer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
 
-  <!-- Fonts: Stack Sans Headline (headings/display), Geist (body), Geist (labels) -->
+  <!-- Fonts: Space Grotesk (headings/display), Geist (body), Geist (labels) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind v4 (browser build) -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -30,13 +57,13 @@
   </style>
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.14/dist/lenis.css" />
-  <link rel="stylesheet" href="css/site.css?v=67" />
+  <link rel="stylesheet" href="css/site.css?v=89" />
 </head>
 <body class="bg-beige text-ink font-sans antialiased">
 
   <!-- ===================== NAV: logo — sections — résumé ===================== -->
   <nav class="site-nav js-nav" aria-label="Main">
-    <a class="nav-pill nav-logo" href="#hero" data-go="hero" aria-label="Fahim Anando, home">Fahim Anando</a>
+    <a class="nav-pill nav-logo" href="#hero" data-go="hero" aria-label="Fahim Anando, home"><img class="nav-mark" src="assets/logo.svg" alt="" width="25" height="25" />Fahim Anando</a>
     <div class="nav-pill nav-links js-nav-links">
       <span class="nav-ind js-nav-ind" aria-hidden="true"></span>
       <a class="nav-link" href="#work" data-go="work">Work</a>
@@ -120,15 +147,12 @@
         <div class="xp-side -l js-xp-left"><div class="xp-co js-xp-co"></div><p class="xp-role js-xp-role"></p></div>
         <div class="xp-box js-xp-box"><div class="xp-in js-xp-in">
           <div class="xp-top t-mono"><span></span><span class="js-xp-n">01 / 03</span></div>
-          <div class="xp-year"><span class="ln js-xp-from"></span><span class="ln -to js-xp-to"></span></div>
+          <div class="xp-year"><span class="ln"><span class="js-xp-from"></span><span class="xp-lbl t-mono">From</span></span><span class="ln -to"><span class="js-xp-to"></span><span class="xp-lbl t-mono">To</span></span></div>
         </div></div>
         <div class="xp-side -r"><p class="xp-sent js-xp-sent"></p></div>
       </div>
       <div class="xp-scroller js-xp-scroller"></div>
     </section>
-
-    <!-- ===================== THE TURN: "Learning to connect" ===================== -->
-    <section class="curation js-curation"></section>
 
     <!-- ===================== NEXT CHAPTER (contact) ===================== -->
     <section class="waitlist js-waitlist" id="waitlist">
@@ -145,7 +169,7 @@
         <div class="waitlist-block js-wl-block">
           <p class="waitlist-title title t-h1 js-wl-title"></p>
           <div class="btn js-wl-btn">
-            <a class="ui-button t-mono -black is-btn" href="mailto:fahim.anando@gmail.com" data-label="Say hello"></a>
+            <a class="sq-btn t-mono" href="mailto:fahim.anando@gmail.com"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">Say hello</span><span class="sq -out" aria-hidden="true"><i></i></span></a>
             <p class="wl-note">If it needs to be clear before it can be beautiful, that&rsquo;s my favorite kind of problem. Messy is a fine place to start.</p>
           </div>
         </div>
@@ -185,7 +209,7 @@
         </ul>
         <div class="buttons main-buttons">
           <a href="assets/resume.pdf" class="t-mono link" target="_blank" rel="noopener">Resume</a>
-          <a class="ui-button t-mono -yellow is-btn" href="mailto:fahim.anando@gmail.com" data-label="Email me"></a>
+          <a class="sq-btn t-mono -sm" href="mailto:fahim.anando@gmail.com"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">Email me</span><span class="sq -out" aria-hidden="true"><i></i></span></a>
         </div>
       </div>
       <p class="launching t-mono step">Based in Dhaka</p>
@@ -207,8 +231,11 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/EasePack.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
 
-  <script src="js/assets.js?v=23"></script>
-  <script src="js/icons.js?v=20"></script>
-  <script src="js/main.js?v=68"></script>
+  <script src="js/assets.js?v=29"></script>
+  <script src="js/hero-tiles.js?v=2"></script>
+  <script src="js/icons.js?v=22"></script>
+  <script>if (heroConcept) document.write('<script src="js/hero/' + heroConcept + '.js?v=13"><\/script>')</script>
+  <script>if (contactSet) document.write('<script src="js/contact/' + contactSet + '.js?v=3"><\/script>')</script>
+  <script src="js/main.js?v=84"></script>
 </body>
 </html>

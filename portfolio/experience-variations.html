@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Experience — 10 versions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --beige: #f4f3f0; --blue: #1f6ef1; --dark: #151515; --white: #fff; --gray: #82868e; --line: rgb(21 21 21 / .12);
+      --display: 'Stack Sans Headline', system-ui, sans-serif; --body: 'Geist', system-ui, sans-serif; --mono: 'Geist', system-ui, sans-serif;
+      --m: clamp(1.25rem, 4vw, 3rem); --ease: cubic-bezier(.65,.05,.36,1); --swift: cubic-bezier(.19,1,.22,1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--body); background: var(--beige); color: var(--dark); }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    .mono { font-family: var(--mono); font-size: .75rem; letter-spacing: .02em; text-transform: uppercase; }
+    .h { font-family: var(--display); font-weight: 500; letter-spacing: -.035em; line-height: .95; }
+    .muted { color: var(--gray); }
+    section.v { position: relative; padding: 7rem var(--m); }
+    .tag { position: absolute; top: 1.5rem; left: var(--m); display: flex; gap: .75rem; align-items: center; z-index: 5; }
+    .tag b { font-weight: 500; padding: .35rem .55rem; border-radius: .3rem; background: var(--dark); color: var(--white); }
+    .on-dark .tag b { background: var(--white); color: var(--dark); }
+    .on-dark { background: var(--dark); color: var(--white); }
+    .on-dark .muted { color: rgb(255 255 255 / .5); }
+    .sec-title { font-size: clamp(2.6rem, 7vw, 6rem); margin-bottom: 3.5rem; }
+
+    /* ---------- index ---------- */
+    .intro { min-height: 70vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 7rem var(--m) 4rem; }
+    .intro h1 { font-size: clamp(3rem, 10vw, 9rem); }
+    .intro ol { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .4rem 2rem; margin-top: 3rem; counter-reset: v; }
+    .intro a { color: inherit; text-decoration: none; display: flex; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+    .intro a:hover { color: var(--blue); }
+
+    /* ---------- V01 vertical steps ---------- */
+    .v1 { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+    @media (min-width: 900px) { .v1 { grid-template-columns: 5fr 7fr; } .v1 .side { position: sticky; top: 7rem; align-self: start; } }
+    .v1 .steps { position: relative; padding-left: 2.5rem; }
+    .v1 .rail, .v1 .fill { position: absolute; left: .45rem; top: .4rem; bottom: .4rem; width: 2px; background: var(--line); }
+    .v1 .fill { background: var(--blue); transform-origin: top; transform: scaleY(0); }
+    .v1 .step { position: relative; padding-bottom: 4.5rem; }
+    .v1 .step:last-child { padding-bottom: 0; }
+    .v1 .dot { position: absolute; left: -2.5rem; top: .1rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--beige); border: 2px solid var(--line); transition: all .4s var(--swift); }
+    .v1 .step.is-on .dot { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 6px rgb(31 110 241 / .15); }
+    .v1 .step h3 { font-size: clamp(1.6rem, 3vw, 2.6rem); margin: .6rem 0 .5rem; }
+    .v1 .step p { max-width: 34rem; line-height: 1.5; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+    .chips span { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; padding: .35rem .6rem; border: 1px solid currentColor; border-radius: 99rem; opacity: .7; }
+
+    /* ---------- V02 horizontal pinned ---------- */
+    .v2 { padding: 0; height: 100vh; overflow: hidden; }
+    .v2 .head { position: absolute; top: 5rem; left: var(--m); right: var(--m); display: flex; justify-content: space-between; align-items: end; }
+    .v2 .prog { position: absolute; left: var(--m); right: var(--m); top: 12rem; height: 2px; background: rgb(255 255 255 / .15); }
+    .v2 .prog i { position: absolute; inset: 0; background: var(--blue); transform-origin: left; transform: scaleX(0); }
+    .v2 .track { position: absolute; top: 12rem; left: 0; display: flex; height: calc(100vh - 12rem); }
+    .v2 .card { position: relative; width: min(42vw, 34rem); padding: 2.5rem var(--m) 0; flex: none; }
+    .v2 .card::before { content: ''; position: absolute; left: var(--m); top: -.45rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--dark); border: 2px solid rgb(255 255 255 / .4); }
+    .v2 .card.is-on::before { background: var(--blue); border-color: var(--blue); }
+    .v2 .num { font-family: var(--display); font-size: clamp(5rem, 11vw, 10rem); line-height: .8; color: rgb(255 255 255 / .08); margin-bottom: 1.5rem; }
+    .v2 .card h3 { font-size: clamp(1.6rem, 2.6vw, 2.4rem); margin: .8rem 0 .4rem; }
+    .v2 .card p { line-height: 1.5; max-width: 26rem; margin-top: 1rem; color: rgb(255 255 255 / .7); }
+    @media (max-width: 899px) { .v2 { height: auto; padding: 7rem 0 4rem; } .v2 .head, .v2 .prog, .v2 .track { position: static; } .v2 .head { padding: 0 var(--m) 2rem; } .v2 .prog { display: none; } .v2 .track { flex-direction: column; height: auto; } .v2 .card { width: auto; padding-bottom: 3rem; } }
+
+    /* ---------- V03 sticky year ---------- */
+    .v3 { background: var(--white); display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .v3 { grid-template-columns: 1fr 1fr; } .v3 .yr-wrap { position: sticky; top: 0; height: 100vh; align-self: start; display: flex; flex-direction: column; justify-content: center; } }
+    .v3 .yr { font-family: var(--display); font-size: clamp(6rem, 18vw, 17rem); line-height: .85; letter-spacing: -.06em; height: .85em; overflow: hidden; }
+    .v3 .yr { position: relative; }
+    .v3 .yr span { position: absolute; left: 0; top: 0; }
+    .v3 .yr-to { margin-top: 1rem; }
+    .v3 .entry { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); padding: 3rem 0; opacity: .25; transition: opacity .5s; }
+    .v3 .entry.is-on { opacity: 1; }
+    .v3 .entry h3 { font-size: clamp(2rem, 4vw, 3.6rem); margin: .8rem 0; }
+    .v3 .entry p { line-height: 1.55; max-width: 30rem; }
+
+    /* ---------- V04 staircase ---------- */
+    .v4 { background: var(--blue); color: var(--white); min-height: 100vh; display: flex; flex-direction: column; }
+    .v4 .tag b { background: var(--white); color: var(--blue); }
+    .v4 .stairs { display: flex; align-items: flex-end; gap: 2px; height: 70vh; }
+    .v4 .stair { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+    .v4 .stair .txt { padding: 0 .9rem 1rem; }
+    .v4 .stair h3 { font-size: clamp(1rem, 1.6vw, 1.5rem); margin: .4rem 0 .2rem; }
+    .v4 .stair .co { font-size: .9rem; opacity: .75; }
+    .v4 .block { background: var(--white); color: var(--blue); height: var(--h); transform-origin: bottom; padding: 1rem .9rem; display: flex; align-items: flex-start; justify-content: space-between; }
+    .v4 .block .h { font-size: clamp(1.6rem, 3.4vw, 3rem); }
+    .v4 .stair:last-child .block { background: var(--dark); color: var(--white); }
+    @media (max-width: 699px) { .v4 .stairs { flex-direction: column; align-items: stretch; } .v4 .stair { height: auto; } .v4 .block { height: auto; } }
+
+    /* ---------- V05 duration bars ---------- */
+    .v5 .axis { position: relative; display: flex; justify-content: space-between; border-bottom: 1px solid var(--dark); padding-bottom: .6rem; margin-left: var(--lbl); }
+    .v5 { --lbl: clamp(9rem, 22vw, 17rem); }
+    .v5 .row { position: relative; display: flex; align-items: center; height: 4.25rem; border-bottom: 1px solid var(--line); }
+    .v5 .lbl { width: var(--lbl); flex: none; padding-right: 1rem; }
+    .v5 .lbl b { display: block; font-weight: 500; }
+    .v5 .lane { position: relative; flex: 1; height: 100%; background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: calc(100% / var(--years)) 100%; }
+    .v5 .bar { position: absolute; top: 50%; height: 2.4rem; transform: translateY(-50%); left: var(--x); width: var(--w); border-radius: .3rem; background: var(--dark); color: var(--white); display: flex; align-items: center; padding: 0 .8rem; white-space: nowrap; overflow: hidden; }
+    .v5 .bar.-now { background: var(--blue); }
+    .v5 .bar.-now::after { content: ''; position: absolute; right: .7rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--white); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 50% { opacity: .2; } }
+
+    /* ---------- V06 accordion ---------- */
+    .v6 { background: var(--white); }
+    .v6 .acc { border-top: 1px solid var(--dark); }
+    .v6 .item { border-bottom: 1px solid var(--dark); }
+    .v6 .row { position: relative; width: 100%; display: grid; grid-template-columns: 9rem 1fr 1fr 2rem; gap: 1rem; align-items: center; padding: 1.6rem 0; text-align: left; isolation: isolate; }
+    .v6 .row::before { content: ''; position: absolute; inset: 0 calc(var(--m) * -1); z-index: -1; background: var(--blue); transform: scaleX(0); transform-origin: right; transition: transform .6s var(--swift); }
+    .v6 .row:hover::before, .v6 .item.is-open .row::before { transform: scaleX(1); transform-origin: left; }
+    .v6 .row:hover, .v6 .item.is-open .row { color: var(--white); }
+    .v6 .row .h { font-size: clamp(1.4rem, 3vw, 2.4rem); }
+    .v6 .plus { position: relative; width: 1.1rem; height: 1.1rem; justify-self: end; transition: transform .5s var(--swift); }
+    .v6 .plus::before, .v6 .plus::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; background: currentColor; }
+    .v6 .plus::after { transform: rotate(90deg); }
+    .v6 .item.is-open .plus { transform: rotate(45deg); }
+    .v6 .body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--swift); }
+    .v6 .item.is-open .body { grid-template-rows: 1fr; }
+    .v6 .body > div { overflow: hidden; }
+    .v6 .body .in { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1.6rem 0 2.2rem; }
+    .v6 .body p { line-height: 1.55; max-width: 36rem; }
+    @media (max-width: 699px) { .v6 .row { grid-template-columns: 1fr 2rem; } .v6 .row .r-role, .v6 .row .r-yr { grid-column: 1; } .v6 .body .in { grid-template-columns: 1fr; } }
+
+    /* ---------- V07 stacking cards ---------- */
+    .v7 .stack { position: relative; }
+    .v7 .scard { position: sticky; top: calc(6rem + var(--i) * 1.4rem); min-height: 62vh; margin-bottom: 4rem; border-radius: 1rem; padding: clamp(1.5rem, 4vw, 3rem); display: grid; grid-template-columns: 1fr; align-content: space-between; gap: 2rem; transform-origin: 50% 0; }
+    .v7 .scard:nth-child(3n+1) { background: var(--white); color: var(--dark); }
+    .v7 .scard:nth-child(3n+2) { background: var(--blue); color: var(--white); }
+    .v7 .scard:nth-child(3n) { background: #2b2b2b; color: var(--white); }
+    .v7 .scard .top { display: flex; justify-content: space-between; gap: 1rem; }
+    .v7 .scard h3 { font-size: clamp(2.4rem, 6vw, 5.5rem); }
+    .v7 .scard p { line-height: 1.55; max-width: 32rem; opacity: .8; }
+    .v7 .scard .bottom { display: grid; gap: 1.5rem; }
+    @media (min-width: 900px) { .v7 .scard .bottom { grid-template-columns: 1fr 1fr; align-items: end; } }
+
+    /* ---------- V08 ruler ---------- */
+    .v8 .ruler { position: relative; margin-top: 2rem; height: 11rem; }
+    .v8 .ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 2.6rem; border-top: 1px solid var(--dark); display: flex; justify-content: space-between; }
+    .v8 .ticks span { position: relative; width: 0; }
+    .v8 .ticks span::before { content: ''; position: absolute; top: 0; width: 1px; height: .7rem; background: var(--dark); }
+    .v8 .ticks span em { position: absolute; top: 1rem; transform: translateX(-50%); font-style: normal; }
+    .v8 .seg { position: absolute; bottom: 2.6rem; left: var(--x); width: var(--w); height: calc(2rem + var(--lv) * 2.4rem); border-left: 1px solid var(--dark); text-align: left; padding: .5rem .5rem; display: flex; align-items: flex-start; }
+    .v8 .seg::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--dark); transition: background .3s; }
+    .v8 .seg .mono { white-space: nowrap; }
+    .v8 .seg.is-on::after { background: var(--blue); }
+    .v8 .seg.is-on { color: var(--blue); border-color: var(--blue); }
+    .v8 .detail { display: grid; grid-template-columns: 1fr; gap: 2rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); min-height: 16rem; }
+    @media (min-width: 900px) { .v8 .detail { grid-template-columns: 5fr 7fr; } }
+    .v8 .detail h3 { font-size: clamp(2.2rem, 5vw, 4.4rem); }
+    .v8 .detail p { line-height: 1.55; max-width: 34rem; margin-top: 1rem; }
+    .v8 .nav { display: flex; gap: .4rem; margin-top: 1.5rem; }
+    .v8 .nav button { width: 2.6rem; height: 2.6rem; border-radius: .3rem; background: var(--dark); color: var(--white); }
+    .v8 .nav button:hover { background: var(--blue); }
+
+    /* ---------- V09 big type ---------- */
+    .v9 .list { border-top: 1px solid rgb(255 255 255 / .2); }
+    .v9 .li { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.2rem 0; border-bottom: 1px solid rgb(255 255 255 / .2); overflow: hidden; isolation: isolate; }
+    .v9 .li::before { content: ''; position: absolute; inset: 0 calc(var(--m) * -1); z-index: -1; background: var(--blue); clip-path: inset(50% 0 50% 0); transition: clip-path .55s var(--swift); }
+    .v9 .li:hover::before { clip-path: inset(0 0 0 0); }
+    .v9 .li .name > span { display: inline-block; }
+    .v9 .li .name { font-family: var(--display); font-size: clamp(2.6rem, 8vw, 7.5rem); letter-spacing: -.05em; line-height: .9; transition: transform .55s var(--swift); }
+    .v9 .li .role { position: absolute; left: 0; bottom: .9rem; opacity: 0; transform: translateY(100%); transition: all .55s var(--swift); }
+    .v9 .li:hover .name { transform: translateY(-.6rem); }
+    .v9 .li:hover .role { opacity: 1; transform: none; }
+    .v9 .li .yrs { text-align: right; flex: none; }
+
+    /* ---------- V10 zig-zag path ---------- */
+    .v10 { background: var(--white); }
+    .v10 .zz { position: relative; }
+    .v10 svg.path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .v10 svg.path path { fill: none; stroke: var(--blue); stroke-width: 2; }
+    .v10 svg.path path.ghost { stroke: var(--line); stroke-dasharray: 4 6; }
+    .v10 .node { position: relative; width: min(100%, 26rem); padding: 4rem 0; }
+    .v10 .node:nth-child(even) { margin-left: auto; text-align: right; }
+    .v10 .node .pin { position: absolute; top: 3.2rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--white); border: 2px solid var(--blue); }
+    .v10 .node:nth-child(odd) .pin { right: -2.6rem; }
+    .v10 .node:nth-child(even) .pin { left: -2.6rem; }
+    .v10 .node.is-on .pin { background: var(--blue); }
+    .v10 .node h3 { font-size: clamp(1.8rem, 3.4vw, 3rem); margin: .6rem 0 .4rem; }
+    .v10 .node p { line-height: 1.55; margin-top: .8rem; }
+    @media (max-width: 699px) { .v10 .node, .v10 .node:nth-child(even) { margin: 0; text-align: left; } .v10 svg.path, .v10 .pin { display: none; } }
+  </style>
+</head>
+<body>
+
+  <header class="intro">
+    <p class="mono muted">Exploration · Experience section</p>
+    <h1 class="h">Experience,<br />ten ways</h1>
+    <ol class="mono js-index"></ol>
+  </header>
+
+  <!-- every version is drawn from the EXP list in the script: edit it once, all ten update -->
+  <main class="js-versions"></main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+  /* ================= your experience: 2 jobs + freelance (names, dates and text are placeholders: replace them) ================= */
+  const EXP = [
+    { from: 2024, to: null, role: 'Product Designer', company: 'Company Two', place: 'Full-time', note: 'Design end to end: exploring with AI, building the design system and shipping with the engineers.', tags: ['Product', 'Design systems', 'AI workflows'] },
+    { from: 2022, to: null, role: 'Freelance Designer', company: 'Freelance', place: 'Independent', note: 'Brands, websites and product work for clients, from the first brief to the shipped build.', tags: ['Web', 'Branding', 'Product'] },
+    { from: 2022, to: 2024, role: 'UI/UX Designer', company: 'Company One', place: 'Full-time', note: 'Interfaces and flows for web and mobile, from wireframes to handoff.', tags: ['UI', 'UX', 'Mobile'] },
+  ]
+  /* ================================================================================================================================ */
+
+  gsap.registerPlugin(ScrollTrigger)
+  const $ = (s, el = document) => el.querySelector(s)
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+  const NOW = new Date().getFullYear()
+  const end = (e) => e.to ?? NOW
+  const range = (e) => `${e.from} — ${e.to ?? 'Present'}`
+  const span = (e) => { const y = end(e) - e.from; return y < 1 ? 'Under a year' : y === 1 ? '1 year' : `${y} years` }
+  const pad = (n) => String(n).padStart(2, '0')
+  const chips = (e) => `<div class="chips">${e.tags.map((t) => `<span>${t}</span>`).join('')}</div>`
+  const oldest = [...EXP].reverse()
+  const MIN = Math.min(...EXP.map((e) => e.from)), MAX = NOW + 1, YEARS = MAX - MIN
+
+  const V = [
+    ['Vertical steps', (s) => {
+      s.className = 'v v1'
+      s.innerHTML = `<div class="side"><p class="mono muted">Experience</p><h2 class="h sec-title">Where I've<br>been</h2></div>
+        <div class="steps"><span class="rail"></span><span class="fill"></span>
+        ${EXP.map((e) => `<div class="step"><span class="dot"></span><p class="mono muted">${range(e)} · ${span(e)}</p><h3 class="h">${e.role}</h3><p class="mono">${e.company} · ${e.place}</p><p style="margin-top:1rem">${e.note}</p>${chips(e)}</div>`).join('')}</div>`
+      gsap.to($('.fill', s), { scaleY: 1, ease: 'none', scrollTrigger: { trigger: $('.steps', s), start: 'top 60%', end: 'bottom 60%', scrub: true } })
+      $$('.step', s).forEach((st) => ScrollTrigger.create({ trigger: st, start: 'top 60%', toggleClass: 'is-on' }))
+    }],
+    ['Horizontal pinned', (s) => {
+      s.className = 'v v2 on-dark'
+      s.innerHTML = `<div class="head"><h2 class="h" style="font-size:clamp(2.4rem,5vw,4.5rem)">Experience</h2><p class="mono muted">${EXP.length} steps · ${YEARS - 1} years</p></div>
+        <div class="prog"><i></i></div>
+        <div class="track">${oldest.map((e, i) => `<article class="card"><p class="num">${pad(i + 1)}</p><p class="mono muted">${range(e)}</p><h3 class="h">${e.role}</h3><p class="mono">${e.company} · ${e.place}</p><p>${e.note}</p></article>`).join('')}</div>`
+      ScrollTrigger.matchMedia({ '(min-width: 900px)': () => {
+        const track = $('.track', s)
+        const dist = () => Math.max(0, track.scrollWidth - innerWidth + parseFloat(getComputedStyle(s).paddingLeft || 0))
+        const tl = gsap.timeline({ scrollTrigger: { trigger: s, start: 'top top', end: () => `+=${dist() + innerHeight * .5}`, pin: true, scrub: true, invalidateOnRefresh: true,
+          onUpdate: (st) => $$('.card', s).forEach((c, i) => c.classList.toggle('is-on', st.progress >= i / (EXP.length - 1) - .02)) } })
+        tl.to(track, { x: () => -dist(), ease: 'none' }, 0).to($('.prog i', s), { scaleX: 1, ease: 'none' }, 0)
+      } })
+    }],
+    ['Sticky year', (s) => {
+      s.className = 'v v3'
+      s.innerHTML = `<div class="yr-wrap"><p class="mono muted">Experience · since</p><div class="yr"><span>${EXP[0].from}</span></div><p class="mono yr-to">→ <span class="js-to">Present</span> · <span class="js-co">${EXP[0].company}</span></p></div>
+        <div>${EXP.map((e) => `<div class="entry"><p class="mono muted">${span(e)} · ${e.place}</p><h3 class="h">${e.role}</h3><p class="mono">${e.company}</p><p style="margin-top:1.2rem">${e.note}</p>${chips(e)}</div>`).join('')}</div>`
+      const yr = $('.yr', s); let cur = 0
+      const show = (i) => {
+        if (i === cur) return
+        const dir = i > cur ? 1 : -1; cur = i
+        const old = yr.firstElementChild, nw = document.createElement('span'); nw.textContent = EXP[i].from
+        yr.appendChild(nw)
+        gsap.fromTo(nw, { yPercent: 100 * dir }, { yPercent: 0, duration: .7, ease: 'expo.out' })
+        gsap.to(old, { yPercent: -100 * dir, duration: .7, ease: 'expo.out', onComplete: () => old.remove() })
+        $('.js-to', s).textContent = EXP[i].to ?? 'Present'; $('.js-co', s).textContent = EXP[i].company
+      }
+      $$('.entry', s).forEach((en, i) => ScrollTrigger.create({ trigger: en, start: 'top 55%', end: 'bottom 55%', onToggle: (st) => { en.classList.toggle('is-on', st.isActive); if (st.isActive) show(i) } }))
+    }],
+    ['Staircase', (s) => {
+      s.className = 'v v4'
+      s.innerHTML = `<p class="mono" style="opacity:.7">Experience</p><h2 class="h sec-title">Step by step,<br>year on year</h2>
+        <div class="stairs">${oldest.map((e, i) => `<div class="stair"><div class="txt"><p class="mono" style="opacity:.7">${range(e)}</p><h3 class="h">${e.role}</h3><p class="co">${e.company}</p></div><div class="block" style="--h:${12 + i * (58 / (EXP.length - 1))}%"><span class="h">${pad(i + 1)}</span><span class="mono">${span(e)}</span></div></div>`).join('')}</div>`
+      gsap.from($$('.block', s), { scaleY: 0, duration: 1.1, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: $('.stairs', s), start: 'top 75%' } })
+      gsap.from($$('.txt', s), { y: 30, autoAlpha: 0, duration: .8, ease: 'expo.out', stagger: .1, delay: .35, scrollTrigger: { trigger: $('.stairs', s), start: 'top 75%' } })
+    }],
+    ['Duration bars', (s) => {
+      s.className = 'v v5'
+      s.style.setProperty('--years', YEARS)
+      const yrs = Array.from({ length: YEARS + 1 }, (_, k) => MIN + k)
+      s.innerHTML = `<p class="mono muted">Experience</p><h2 class="h sec-title">Time, to scale</h2>
+        <div class="axis mono muted">${yrs.map((y, k) => `<span>${k % 2 && YEARS > 8 ? '' : `'${String(y).slice(2)}`}</span>`).join('')}</div>
+        ${EXP.map((e) => `<div class="row"><div class="lbl"><b>${e.company}</b><span class="mono muted">${e.role}</span></div><div class="lane"><div class="bar ${e.to ? '' : '-now'}" style="--x:${((e.from - MIN) / YEARS) * 100}%;--w:${((end(e) - e.from + (e.to ? 0 : .5)) / YEARS) * 100}%"><span class="mono">${span(e)}</span></div></div></div>`).join('')}`
+      gsap.from($$('.bar', s), { clipPath: 'inset(0 100% 0 0)', duration: 1.2, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: s, start: 'top 60%' } })
+    }],
+    ['Accordion rows', (s) => {
+      s.className = 'v v6'
+      s.innerHTML = `<p class="mono muted">Experience</p><h2 class="h sec-title">The short version</h2>
+        <div class="acc">${EXP.map((e, i) => `<div class="item ${i ? '' : 'is-open'}"><button class="row" aria-expanded="${!i}"><span class="mono r-yr">${range(e)}</span><span class="h">${e.company}</span><span class="r-role">${e.role}</span><span class="plus"></span></button>
+          <div class="body"><div><div class="in"><span class="mono muted">${span(e)} · ${e.place}</span><div><p>${e.note}</p>${chips(e)}</div></div></div></div></div>`).join('')}</div>`
+      $$('.item', s).forEach((it) => $('.row', it).addEventListener('click', () => {
+        const open = !it.classList.contains('is-open')
+        $$('.item', s).forEach((o) => { o.classList.remove('is-open'); $('.row', o).setAttribute('aria-expanded', 'false') })
+        it.classList.toggle('is-open', open); $('.row', it).setAttribute('aria-expanded', String(open))
+        setTimeout(() => ScrollTrigger.refresh(), 650)
+      }))
+    }],
+    ['Stacking cards', (s) => {
+      s.className = 'v v7 on-dark'
+      s.innerHTML = `<p class="mono muted">Experience</p><h2 class="h sec-title">One chapter<br>at a time</h2>
+        <div class="stack">${EXP.map((e, i) => `<article class="scard" style="--i:${i}"><div class="top"><span class="mono">${pad(EXP.length - i)} / ${pad(EXP.length)}</span><span class="mono">${range(e)}</span></div>
+          <h3 class="h">${e.company}</h3><div class="bottom"><div><p class="mono">${e.role} · ${e.place}</p>${chips(e)}</div><p>${e.note}</p></div></article>`).join('')}</div>`
+      const cards = $$('.scard', s)
+      cards.forEach((c, i) => { if (i < cards.length - 1) gsap.to(c, { scale: .94, opacity: .55, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: () => `top ${96 + (i + 1) * 22}px`, scrub: true, invalidateOnRefresh: true } }) })
+    }],
+    ['Ruler', (s) => {
+      s.className = 'v v8'
+      const yrs = Array.from({ length: YEARS + 1 }, (_, k) => MIN + k)
+      s.innerHTML = `<p class="mono muted">Experience</p><h2 class="h sec-title">On the ruler</h2>
+        <div class="ruler">${oldest.map((e, i) => `<button class="seg" data-i="${EXP.indexOf(e)}" style="--x:${((e.from - MIN) / YEARS) * 100}%;--w:${((end(e) - e.from + (e.to ? 0 : .5)) / YEARS) * 100}%;--lv:${i % 3}"><span class="mono">${e.company}</span></button>`).join('')}
+          <div class="ticks mono">${yrs.map((y) => `<span><em>${y}</em></span>`).join('')}</div></div>
+        <div class="detail"><div><p class="mono muted js-r-yr"></p><h3 class="h js-r-co"></h3><div class="nav"><button class="js-prev" aria-label="Earlier">←</button><button class="js-next" aria-label="Later">→</button></div></div><div><p class="mono js-r-role"></p><p class="js-r-note"></p><div class="js-r-chips"></div></div></div>`
+      let cur = 0
+      const pick = (i, anim = true) => {
+        cur = (i + EXP.length) % EXP.length; const e = EXP[cur]
+        $$('.seg', s).forEach((b) => b.classList.toggle('is-on', +b.dataset.i === cur))
+        const set = () => { $('.js-r-yr', s).textContent = `${range(e)} · ${span(e)}`; $('.js-r-co', s).textContent = e.company; $('.js-r-role', s).textContent = `${e.role} · ${e.place}`; $('.js-r-note', s).textContent = e.note; $('.js-r-chips', s).innerHTML = chips(e) }
+        if (!anim) return set()
+        gsap.timeline().to($('.detail', s), { autoAlpha: 0, y: 10, duration: .2 }).add(set).to($('.detail', s), { autoAlpha: 1, y: 0, duration: .5, ease: 'expo.out' })
+      }
+      $$('.seg', s).forEach((b) => b.addEventListener('click', () => pick(+b.dataset.i)))
+      $$('.seg', s).forEach((b) => b.addEventListener('mouseenter', () => +b.dataset.i !== cur && pick(+b.dataset.i)))
+      $('.js-prev', s).addEventListener('click', () => pick(cur + 1)) // older
+      $('.js-next', s).addEventListener('click', () => pick(cur - 1)) // newer
+      pick(0, false)
+    }],
+    ['Big type', (s) => {
+      s.className = 'v v9 on-dark'
+      s.innerHTML = `<p class="mono muted">Experience</p><h2 class="h sec-title">Places I've<br>worked</h2>
+        <div class="list">${EXP.map((e) => `<div class="li"><span class="name"><span>${e.company}</span></span><span class="mono role">${e.role} · ${e.place}</span><span class="mono yrs">${range(e)}<br><span class="muted">${span(e)}</span></span></div>`).join('')}</div>`
+      gsap.from($$('.li .name > span', s), { yPercent: 100, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: $('.list', s), start: 'top 75%' } })
+    }],
+    ['Zig-zag path', (s) => {
+      s.className = 'v v10'
+      s.innerHTML = `<p class="mono muted">Experience</p><h2 class="h sec-title">The path so far</h2>
+        <div class="zz"><svg class="path" aria-hidden="true"><path class="ghost"/><path class="draw"/></svg>
+        ${oldest.map((e) => `<div class="node"><span class="pin"></span><p class="mono muted">${range(e)} · ${span(e)}</p><h3 class="h">${e.role}</h3><p class="mono">${e.company} · ${e.place}</p><p>${e.note}</p></div>`).join('')}</div>`
+      const zz = $('.zz', s), svg = $('svg', s), ghost = $('.ghost', s), draw = $('.draw', s)
+      const build = () => {
+        const z = zz.getBoundingClientRect()
+        const pts = $$('.pin', s).map((p) => { const r = p.getBoundingClientRect(); return [r.left - z.left + r.width / 2, r.top - z.top + r.height / 2] })
+        let d = `M ${pts[0][0]} ${pts[0][1]}`
+        for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], my = (y0 + y1) / 2; d += ` C ${x0} ${my}, ${x1} ${my}, ${x1} ${y1}` }
+        ghost.setAttribute('d', d); draw.setAttribute('d', d)
+        const L = draw.getTotalLength(); draw.style.strokeDasharray = L; return L
+      }
+      let L = build()
+      const st = ScrollTrigger.create({ trigger: zz, start: 'top 60%', end: 'bottom 60%', scrub: true,
+        onRefresh: () => (L = build()),
+        onUpdate: (t) => { draw.style.strokeDashoffset = L * (1 - t.progress) } })
+      draw.style.strokeDashoffset = L
+      $$('.node', s).forEach((n) => ScrollTrigger.create({ trigger: n, start: 'top 55%', toggleClass: 'is-on' }))
+    }],
+  ]
+
+  const main = $('.js-versions'), index = $('.js-index')
+  V.forEach(([name, render], i) => {
+    const s = document.createElement('section')
+    main.appendChild(s)
+    render(s)
+    s.id = `v${pad(i + 1)}`
+    s.insertAdjacentHTML('afterbegin', `<p class="tag mono"><b>V${pad(i + 1)}</b>${name}</p>`)
+    index.insertAdjacentHTML('beforeend', `<li><a href="#v${pad(i + 1)}"><span class="muted">V${pad(i + 1)}</span>${name}</a></li>`)
+  })
+  document.fonts.ready.then(() => ScrollTrigger.refresh())
+  </script>
+</body>
+</html>

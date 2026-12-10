@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skip button — 30 versions</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+  <style>
+    /* a review sheet: 30 takes on the chat's "Skip, just give me the email" link, each live (hover, focus, press).
+       Same tokens as the site. Pick a number and it goes into js/contact/chat-type.js. */
+    :root {
+      --ink: #1a1915; --beige: #f4f3f0; --white: #fff; --stone: #d8d7d1; --blue: #0671ff; --lime: #e3f794; --gray: #82868e;
+      --display: 'Space Grotesk', 'Helvetica Neue', sans-serif; --body: 'Geist', 'Helvetica Neue', Arial, sans-serif;
+      --expo: cubic-bezier(.19,1,.22,1); --p2: cubic-bezier(.645,.045,.355,1); --bounce: cubic-bezier(.47,1.64,.41,.8);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--beige); color: var(--ink); font-family: var(--body); letter-spacing: -.01em; }
+    body { margin: 0; padding: 4.5rem 1.5rem 6rem; }
+    header { max-width: 78rem; margin: 0 auto 2.5rem; }
+    header p { margin: 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gray); }
+    header h1 { margin: .6rem 0 0; font: 400 clamp(2.2rem, 5vw, 4rem)/1 var(--display); letter-spacing: -.04em; }
+    header .note { margin-top: 1rem; max-width: 40rem; text-transform: none; letter-spacing: 0; font-size: .95rem; line-height: 1.45; color: #55575c; }
+    .grid { max-width: 78rem; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: .75rem; }
+    .cell { position: relative; background: var(--white); min-height: 11.5rem; padding: 1rem 1.1rem; display: flex; flex-direction: column; }
+    .cell .meta { display: flex; justify-content: space-between; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gray); }
+    .cell .meta b { color: var(--ink); font-weight: 500; }
+    .cell .stage { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding-top: 1rem; }
+    /* each button resets to this, then each take adds its own */
+    .sk { position: relative; font: 500 .74rem/1 var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .sk:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    .sk svg { display: inline-block; vertical-align: middle; }
+
+    /* 01 underline draws in */
+    .b01 { color: var(--gray); padding-bottom: .3rem; transition: color .3s; }
+    .b01::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--expo); }
+    .b01:hover { color: var(--ink); } .b01:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    /* 02 arrow slides in */
+    .b02 { color: var(--gray); display: inline-flex; gap: .45rem; align-items: center; transition: color .3s, gap .4s var(--expo); }
+    .b02 i { font-style: normal; display: inline-block; opacity: 0; transform: translateX(-.5rem); transition: .4s var(--expo); }
+    .b02:hover { color: var(--ink); gap: .6rem; } .b02:hover i { opacity: 1; transform: none; }
+
+    /* 03 ghost pill fills with ink */
+    .b03 { padding: .75rem 1.05rem; border: 1px solid var(--stone); border-radius: 99px; overflow: hidden; isolation: isolate; transition: color .35s, border-color .35s; }
+    .b03::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: translateY(101%); border-radius: inherit; transition: transform .5s var(--expo); }
+    .b03:hover { color: var(--white); border-color: var(--ink); } .b03:hover::before { transform: none; }
+
+    /* 04 lime highlighter sweep */
+    .b04 { padding: .3rem .35rem; background: linear-gradient(var(--lime), var(--lime)) left / 0 100% no-repeat; transition: background-size .55s var(--expo); }
+    .b04:hover { background-size: 100% 100%; }
+
+    /* 05 mail icon, the letter leaves */
+    .b05 { display: inline-flex; align-items: center; gap: .55rem; color: var(--gray); transition: color .3s; }
+    .b05 .env { position: relative; width: 1.15rem; height: .85rem; border: 1.3px solid currentColor; border-radius: .15rem; overflow: hidden; }
+    .b05 .env::before { content: ""; position: absolute; left: 50%; top: -.42rem; width: .78rem; height: .78rem; border: 1.3px solid currentColor; transform: translateX(-50%) rotate(45deg); }
+    .b05 .env::after { content: ""; position: absolute; left: 50%; top: 50%; width: .55rem; height: .55rem; background: var(--blue); transform: translate(-50%, 120%); transition: transform .5s var(--expo); }
+    .b05:hover { color: var(--ink); } .b05:hover .env::after { transform: translate(-50%, -160%); }
+
+    /* 06 text rolls up (the site's button roll) */
+    .b06 { display: inline-block; height: 1em; overflow: hidden; }
+    .b06 span { display: block; transition: transform .55s var(--expo); }
+    .b06 span + span { color: var(--blue); }
+    .b06:hover span { transform: translateY(-100%); }
+
+    /* 07 keyboard hint */
+    .b07 { display: inline-flex; align-items: center; gap: .6rem; color: var(--gray); transition: color .3s; }
+    .b07 kbd { font: 500 .62rem/1 var(--body); padding: .32rem .42rem; border: 1px solid var(--stone); border-bottom-width: 2.5px; border-radius: .3rem; color: var(--ink); background: var(--beige); transition: transform .15s, border-bottom-width .15s; }
+    .b07:hover { color: var(--ink); } .b07:active kbd { transform: translateY(1.5px); border-bottom-width: 1px; }
+
+    /* 08 dashed to solid */
+    .b08 { padding: .7rem 1rem; border: 1px dashed var(--gray); border-radius: .4rem; color: var(--gray); transition: .35s; }
+    .b08:hover { border-style: solid; border-color: var(--ink); color: var(--ink); background: var(--beige); }
+
+    /* 09 the @ turns */
+    .b09 { display: inline-flex; align-items: center; gap: .55rem; }
+    .b09 .at { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); color: var(--lime); font: 500 .85rem/1 var(--display); text-transform: none; transition: transform .6s var(--expo), background .3s; }
+    .b09:hover .at { transform: rotate(-360deg); background: var(--blue); color: var(--white); }
+
+    /* 10 the chat gets struck out */
+    .b10 { color: var(--gray); text-transform: none; font: 400 .95rem/1 var(--display); letter-spacing: -.02em; }
+    .b10 s { text-decoration: none; position: relative; }
+    .b10 s::after { content: ""; position: absolute; left: -2%; right: -2%; top: 55%; height: 1.5px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--expo); }
+    .b10 b { font-weight: 400; color: var(--ink); transition: color .3s; }
+    .b10:hover s::after { transform: scaleX(1); } .b10:hover b { color: var(--blue); }
+
+    /* 11 blue link with a corner arrow */
+    .b11 { color: var(--blue); display: inline-flex; align-items: center; gap: .35rem; }
+    .b11 svg { width: .7rem; height: .7rem; transition: transform .45s var(--expo); }
+    .b11:hover svg { transform: translate(2px, -2px) rotate(0); }
+    .b11:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+    /* 12 fast-forward chevrons */
+    .b12 { display: inline-flex; align-items: center; gap: .55rem; color: var(--gray); transition: color .3s; }
+    .b12 .ff { display: inline-flex; }
+    .b12 .ff i { width: .42rem; height: .42rem; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); margin-left: -.1rem; opacity: .35; }
+    .b12:hover { color: var(--ink); }
+    .b12:hover .ff i { animation: b12 .9s infinite; } .b12:hover .ff i:nth-child(2) { animation-delay: .15s; } .b12:hover .ff i:nth-child(3) { animation-delay: .3s; }
+    @keyframes b12 { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+    /* 13 envelope opens */
+    .b13 { display: inline-flex; align-items: center; gap: .6rem; padding: .65rem .95rem .65rem .75rem; background: var(--beige); border-radius: .5rem; }
+    .b13 svg { width: 1.35rem; height: 1.1rem; overflow: visible; }
+    .b13 .flap { transform-origin: 50% 0; transform-box: fill-box; transition: transform .45s var(--expo); }
+    .b13 .ltr { transition: transform .5s var(--expo) .05s; }
+    .b13:hover .flap { transform: scaleY(-1); } .b13:hover .ltr { transform: translateY(-6px); }
+
+    /* 14 reveals the address */
+    .b14 { display: inline-grid; justify-items: end; color: var(--gray); }
+    .b14 > * { grid-area: 1 / 1; transition: opacity .35s, transform .45s var(--expo); }
+    .b14 .addr { opacity: 0; transform: translateY(.4rem); color: var(--ink); text-transform: none; letter-spacing: 0; font-size: .85rem; }
+    .b14:hover .lbl, .b14:focus-visible .lbl { opacity: 0; transform: translateY(-.4rem); }
+    .b14:hover .addr, .b14:focus-visible .addr { opacity: 1; transform: none; }
+
+    /* 15 brackets close in */
+    .b15 { color: var(--gray); display: inline-flex; gap: .5rem; transition: color .3s; }
+    .b15 i { font-style: normal; color: var(--ink); transition: transform .45s var(--expo); }
+    .b15:hover { color: var(--ink); } .b15:hover i:first-child { transform: translateX(.3rem); } .b15:hover i:last-child { transform: translateX(-.3rem); }
+
+    /* 16 split: an ink "Skip" chip + the rest */
+    .b16 { display: inline-flex; align-items: center; gap: .6rem; color: var(--gray); }
+    .b16 b { font-weight: 500; padding: .45rem .6rem; background: var(--ink); color: var(--white); border-radius: .3rem; transition: background .3s, transform .4s var(--bounce); }
+    .b16:hover b { background: var(--blue); transform: translateX(-.15rem) rotate(-3deg); } .b16:hover { color: var(--ink); }
+
+    /* 17 conveyor square (like the Resume button) */
+    .b17 { display: inline-flex; align-items: stretch; height: 2.3rem; background: var(--ink); color: var(--white); border-radius: .35rem; overflow: hidden; }
+    .b17 .lb { display: flex; align-items: center; padding: 0 .9rem; transition: transform .5s var(--expo); }
+    .b17 .sq { display: grid; place-items: center; width: 2.3rem; background: var(--white); color: var(--ink); margin: .2rem .2rem .2rem 0; border-radius: .2rem; transition: transform .5s var(--expo); }
+    .b17 .sq.-in { position: absolute; left: .2rem; top: .2rem; bottom: .2rem; width: 1.9rem; transform: translateX(-2.6rem); margin: 0; }
+    .b17:hover .sq.-in { transform: none; } .b17:hover .lb { transform: translateX(2.1rem); } .b17:hover .sq.-out { transform: translateX(2.6rem); }
+
+    /* 18 dotted leader */
+    .b18 { display: flex; align-items: baseline; gap: .5rem; width: 100%; color: var(--gray); }
+    .b18 .ld { flex: 1; border-bottom: 1.5px dotted var(--stone); transform: translateY(-.2rem); transition: border-color .3s; }
+    .b18 b { font-weight: 500; color: var(--ink); }
+    .b18:hover .ld { border-color: var(--blue); } .b18:hover b { color: var(--blue); }
+
+    /* 19 typewriter caret */
+    .b19 { color: var(--gray); text-transform: none; font: 400 .95rem/1 var(--display); letter-spacing: -.01em; }
+    .b19::after { content: ""; display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -.12em; background: var(--blue); opacity: 0; }
+    .b19:hover { color: var(--ink); } .b19:hover::after { animation: b19 1s steps(1) infinite; }
+    @keyframes b19 { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* 20 magnetic pill (follows the pointer a little) */
+    .b20 { padding: .8rem 1.1rem; border-radius: 99px; background: var(--ink); color: var(--white); transition: transform .4s var(--expo); }
+    .b20 span { display: inline-block; transition: transform .4s var(--expo); }
+
+    /* 21 letters lift in a wave */
+    .b21 .ch { display: inline-block; white-space: pre; transition: transform .45s var(--bounce), color .3s; transition-delay: calc(var(--i) * 14ms); }
+    .b21:hover .ch { transform: translateY(-.28rem); color: var(--blue); }
+
+    /* 22 ink wipes from the left, text inverts */
+    .b22 { padding: .7rem 1rem; border: 1px solid var(--ink); color: var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 0) right / 201% 100%; transition: background-position .55s var(--expo), color .4s; }
+    .b22:hover { background-position: left; color: var(--lime); }
+
+    /* 23 tab key */
+    .b23 { display: inline-flex; align-items: center; gap: .55rem; color: var(--gray); transition: color .3s; }
+    .b23 svg { width: 1rem; height: .9rem; transition: transform .45s var(--expo); }
+    .b23:hover { color: var(--ink); } .b23:hover svg { transform: translateX(.25rem); }
+
+    /* 24 lime sticker that straightens */
+    .b24 { padding: .55rem .8rem; background: var(--lime); transform: rotate(-2.5deg); transition: transform .5s var(--bounce); }
+    .b24:hover { transform: rotate(0) scale(1.04); } .b24:active { transform: scale(.97); }
+
+    /* 25 step dots: skip jumps to the end */
+    .b25 { display: inline-flex; align-items: center; gap: .8rem; color: var(--gray); transition: color .3s; }
+    .b25 .steps { position: relative; display: inline-flex; gap: .4rem; }
+    .b25 .steps i { width: .4rem; height: .4rem; border-radius: 50%; background: var(--stone); }
+    .b25 .steps i:last-child { background: none; box-shadow: inset 0 0 0 1.3px var(--ink); }
+    .b25 .steps::after { content: ""; position: absolute; left: 0; top: 0; width: .4rem; height: .4rem; border-radius: 50%; background: var(--blue); transition: transform .6s var(--expo); }
+    .b25:hover { color: var(--ink); } .b25:hover .steps::after { transform: translateX(2.4rem); }
+
+    /* 26 round arrow, the label slides out */
+    .b26 { display: inline-flex; align-items: center; flex-direction: row-reverse; gap: .6rem; }
+    .b26 .rd { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--stone); transition: background .3s, border-color .3s, color .3s, transform .5s var(--expo); }
+    .b26 .lb { opacity: .0; transform: translateX(.6rem); transition: .45s var(--expo); }
+    .b26:hover .rd, .b26:focus-visible .rd { background: var(--ink); border-color: var(--ink); color: var(--white); transform: rotate(-45deg); }
+    .b26:hover .lb, .b26:focus-visible .lb { opacity: 1; transform: none; }
+
+    /* 27 text scrambles then settles */
+    .b27 { color: var(--gray); min-width: 15.5rem; text-align: right; font-variant-numeric: tabular-nums; transition: color .3s; }
+    .b27:hover { color: var(--ink); }
+
+    /* 28 tag with a live dot */
+    .b28 { display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .8rem; background: var(--beige); border-radius: 99px; }
+    .b28 i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 0 rgb(6 113 255 / .45); }
+    .b28:hover i { animation: b28 1.2s infinite; }
+    @keyframes b28 { 0% { box-shadow: 0 0 0 0 rgb(6 113 255 / .45); } 100% { box-shadow: 0 0 0 .55rem rgb(6 113 255 / 0); } }
+
+    /* 29 two lines: the question, then the way out */
+    .b29 { display: inline-flex; flex-direction: column; align-items: flex-end; gap: .35rem; text-transform: none; letter-spacing: 0; }
+    .b29 small { font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; color: var(--gray); }
+    .b29 b { font: 400 1.15rem/1 var(--display); letter-spacing: -.03em; display: inline-flex; gap: .35rem; }
+    .b29 b i { font-style: normal; transition: transform .45s var(--expo); }
+    .b29:hover b i { transform: translateX(.3rem); } .b29:hover b { color: var(--blue); }
+
+    /* 30 a line runs around the border */
+    .b30 { padding: .75rem 1.05rem; }
+    .b30 svg.frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .b30 rect { fill: none; stroke: var(--stone); stroke-width: 1; }
+    .b30 rect.run { stroke: var(--ink); stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset .8s var(--p2); }
+    .b30:hover rect.run { stroke-dashoffset: 0; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p>Contact · chat</p>
+    <h1>Skip, just give me the email — 30 takes</h1>
+    <p class="note">Each one is live: hover, tab to it, press it. It sits bottom-right of the white chat panel, under the message box, so each sample is shown the same way. Tell me the number you want.</p>
+  </header>
+  <main class="grid" id="grid"></main>
+
+  <script>
+    const T = 'Skip, just give me the email'
+    const arrowNE = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9 9 3M4 3h5v5"/></svg>'
+    const arrowR = '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg>'
+    const V = [
+      ['Underline draws in', `<button class="sk b01">${T}</button>`],
+      ['Arrow slides in', `<button class="sk b02">${T}<i>→</i></button>`],
+      ['Ghost pill fills', `<button class="sk b03">${T}</button>`],
+      ['Highlighter sweep', `<button class="sk b04">${T}</button>`],
+      ['Letter leaves the envelope', `<button class="sk b05"><span class="env"></span>${T}</button>`],
+      ['Text roll', `<button class="sk b06" aria-label="${T}"><span>${T}</span><span aria-hidden="true">${T}</span></button>`],
+      ['Keyboard hint', `<button class="sk b07">${T}<kbd>Esc</kbd></button>`],
+      ['Dashed to solid', `<button class="sk b08">${T}</button>`],
+      ['The @ turns', `<button class="sk b09"><span class="at">@</span>${T}</button>`],
+      ['Strike the chat', `<button class="sk b10">Skip <s>the chat</s>, <b>just email</b></button>`],
+      ['Blue link, corner arrow', `<button class="sk b11">${T}${arrowNE}</button>`],
+      ['Fast-forward', `<button class="sk b12"><span class="ff"><i></i><i></i><i></i></span>${T}</button>`],
+      ['Envelope opens', `<button class="sk b13"><svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect class="ltr" x="4" y="3" width="14" height="9" fill="#e3f794" stroke="none"/><path d="M1 5v10h20V5"/><path d="M1 15l7.5-6M21 15l-7.5-6"/><path class="flap" d="M1 5l10 6 10-6"/></svg>${T}</button>`],
+      ['Reveals the address', `<button class="sk b14"><span class="lbl">${T}</span><span class="addr">fahim.anando@gmail.com</span></button>`],
+      ['Brackets close in', `<button class="sk b15"><i>[</i>${T}<i>]</i></button>`],
+      ['Skip chip + text', `<button class="sk b16"><b>Skip</b>just give me the email</button>`],
+      ['Conveyor square', `<button class="sk b17"><span class="sq -in">${arrowR}</span><span class="lb">${T}</span><span class="sq -out">${arrowR}</span></button>`],
+      ['Dotted leader', `<button class="sk b18">Skip<span class="ld"></span><b>Just the email</b></button>`],
+      ['Typewriter caret', `<button class="sk b19">Skip, just give me the email</button>`],
+      ['Magnetic pill', `<button class="sk b20"><span>${T}</span></button>`],
+      ['Letter wave', `<button class="sk b21" aria-label="${T}">${[...T].map((c, i) => `<span class="ch" style="--i:${i}" aria-hidden="true">${c}</span>`).join('')}</button>`],
+      ['Ink wipe, lime text', `<button class="sk b22">${T}</button>`],
+      ['Tab key', `<button class="sk b23"><svg viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 7h11M8.5 3.5 12 7l-3.5 3.5M15 2v10"/></svg>${T}</button>`],
+      ['Lime sticker', `<button class="sk b24">${T}</button>`],
+      ['Jump to the last step', `<button class="sk b25"><span class="steps"><i></i><i></i><i></i><i></i><i></i></span>${T}</button>`],
+      ['Round arrow, label slides out', `<button class="sk b26" aria-label="${T}"><span class="rd">${arrowR}</span><span class="lb">${T}</span></button>`],
+      ['Scramble', `<button class="sk b27" data-text="${T}">${T}</button>`],
+      ['Tag with a live dot', `<button class="sk b28"><i></i>${T}</button>`],
+      ['Question, then the way out', `<button class="sk b29"><small>In a hurry?</small><b>Just give me the email <i>→</i></b></button>`],
+      ['Border line runs round', `<button class="sk b30"><svg class="frame" aria-hidden="true"><rect x=".5" y=".5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="6"/><rect class="run" x=".5" y=".5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="6" pathLength="1"/></svg>${T}</button>`],
+    ]
+    const grid = document.getElementById('grid')
+    grid.innerHTML = V.map(([name, html], i) =>
+      `<section class="cell"><div class="meta"><b>${String(i + 1).padStart(2, '0')}</b><span>${name}</span></div><div class="stage">${html}</div></section>`).join('')
+
+    // 20 magnetic
+    document.querySelectorAll('.b20').forEach((b) => {
+      b.addEventListener('pointermove', (e) => {
+        const r = b.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2)
+        b.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`; b.firstChild.style.transform = `translate(${x * 0.1}px, ${y * 0.12}px)`
+      })
+      b.addEventListener('pointerleave', () => { b.style.transform = ''; b.firstChild.style.transform = '' })
+    })
+    // 27 scramble
+    const glyphs = 'ABCDEFGHJKLMNPRSTUVWXYZ@#/*+'
+    document.querySelectorAll('.b27').forEach((b) => {
+      const text = b.dataset.text; let raf = 0
+      const run = () => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        cancelAnimationFrame(raf); const t0 = performance.now()
+        const tick = (now) => {
+          const p = (now - t0) / 500, done = Math.floor(p * text.length)
+          b.textContent = [...text].map((c, i) => (i < done || c === ' ' || c === ',' ? c : glyphs[(Math.random() * glyphs.length) | 0])).join('')
+          if (done < text.length) raf = requestAnimationFrame(tick); else b.textContent = text
+        }
+        raf = requestAnimationFrame(tick)
+      }
+      b.addEventListener('pointerenter', run); b.addEventListener('focus', run)
+    })
+    // 30: the rect needs real numbers for its size
+    const sizeFrames = () => document.querySelectorAll('.b30').forEach((b) => b.querySelectorAll('rect').forEach((r) => { r.setAttribute('width', b.offsetWidth - 1); r.setAttribute('height', b.offsetHeight - 1) }))
+    document.fonts.ready.then(sizeFrames); addEventListener('resize', sizeFrames)
+  </script>
+</body>
+</html>

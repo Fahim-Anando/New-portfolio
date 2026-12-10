@@ -1,0 +1,127 @@
+/* hero concept "frame": the viewport is a design tool's canvas, the heading its one selected text layer.
+   Everything is positioned by js/hero/frame.js; this file is the look, the two grounds and the scroll response.
+   Elements that fade or drift with --p1/--p2 are never the ones GSAP animates (those are their children). */
+.hc-frame {
+  --hc-frame-blue: #0671ff; --hc-frame-lime: #e3f794; --hc-frame-red: #d80000;
+  --hc-frame-ink: #1a1915; --hc-frame-ground: #f4f3f0; --hc-frame-mut: #82868e;
+  --hc-frame-hair: rgb(26 25 21 / .12); --hc-frame-tick: rgb(26 25 21 / .3);
+  --hc-frame-knob: #fff; --hc-frame-paper: #fff;
+  font-family: var(--font-body); font-size: 11px; line-height: 1; color: var(--hc-frame-ink);
+}
+html.hero-dark .hc-frame {
+  --hc-frame-ink: #f4f3f0; --hc-frame-ground: #151515; --hc-frame-mut: #8f939a;
+  --hc-frame-hair: rgb(255 255 255 / .14); --hc-frame-tick: rgb(255 255 255 / .32);
+  --hc-frame-knob: #151515; --hc-frame-paper: #1f1f1f;
+}
+.hc-frame i { font-style: normal; }
+
+/* ---------- rulers ---------- */
+.hc-frame-rulers { position: absolute; inset: 0; opacity: calc(1 - var(--p1) * .5 - var(--p2) * 6); }
+.hc-frame-ruler, .hc-frame-ruler-corner { position: absolute; left: 0; }
+.hc-frame-ruler-x { right: 0; height: 20px; border-bottom: 1px solid var(--hc-frame-hair); }
+.hc-frame-ruler-y { width: 20px; border-right: 1px solid var(--hc-frame-hair); }
+.hc-frame-ruler-corner { width: 20px; height: 20px; border-right: 1px solid var(--hc-frame-hair); border-bottom: 1px solid var(--hc-frame-hair); }
+.hc-frame-ticks { position: absolute; left: 0; top: 0; }
+.hc-frame-ticks svg { display: block; overflow: visible; }
+.hc-frame-ticks path { fill: none; stroke: var(--hc-frame-tick); stroke-width: 1; shape-rendering: crispEdges; }
+.hc-frame-ticks text { fill: var(--hc-frame-mut); font-family: var(--font-body); font-size: 9px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+/* the selection's span, tinted on each ruler */
+.hc-frame-band { position: absolute; background: var(--hc-frame-blue); opacity: calc(.16 * (1 - var(--p1) * 2)); }
+.hc-frame-ruler-x .hc-frame-band { top: 0; bottom: 0; }
+.hc-frame-ruler-y .hc-frame-band { left: 0; right: 0; }
+
+/* ---------- guides from the frame's edges to the rulers ---------- */
+.hc-frame-guides { position: absolute; inset: 0; opacity: calc(1 - var(--p1) * 2); }
+.hc-frame-guide { position: absolute; background: var(--hc-frame-blue); opacity: .3; }
+.hc-frame-guide.-v { width: 1px; transform-origin: 50% 0; }
+.hc-frame-guide.-h { height: 1px; transform-origin: 0 50%; }
+
+/* ---------- the selection ---------- */
+.hc-frame-sel { position: absolute; left: 0; top: 0; opacity: calc(1 - var(--p1) * 1.4); }
+.hc-frame-box { position: absolute; inset: 0; border: 1px solid var(--hc-frame-blue); transition: box-shadow .25s cubic-bezier(.22, .61, .36, 1); }
+.hc-frame-sel.is-hover .hc-frame-box { box-shadow: inset 0 0 0 1px var(--hc-frame-blue); }
+.hc-frame-chrome { position: absolute; inset: 0; opacity: calc(1 - var(--p1) * 3); }
+.hc-frame-h {
+  position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; box-sizing: border-box;
+  background: var(--hc-frame-knob); border: 1px solid var(--hc-frame-blue);
+  transition: background-color .2s cubic-bezier(.22, .61, .36, 1), outline-color .2s cubic-bezier(.22, .61, .36, 1);
+  outline: 3px solid transparent;
+}
+.hc-frame-sel.is-hover .hc-frame-h, .hc-frame-h.is-live { background: var(--hc-frame-blue); }
+.hc-frame-h.is-near, .hc-frame-h.is-live { outline-color: rgb(6 113 255 / .22); }
+.hc-frame-tag {
+  position: absolute; left: 0; bottom: calc(100% + 7px); white-space: nowrap;
+  color: var(--hc-frame-blue); font-size: 10px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
+}
+.hc-frame-size-wrap { position: absolute; left: 0; right: 0; top: calc(100% + 9px); display: flex; justify-content: center; }
+.hc-frame-size {
+  display: block; padding: 4px 7px; border-radius: 3px; white-space: nowrap;
+  background: var(--hc-frame-blue); color: #fff;
+  font-size: 10px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the visitor's distance guide ---------- */
+.hc-frame-meas { position: absolute; inset: 0; opacity: calc(1 - var(--p1) * 4); visibility: hidden; }
+.hc-frame-meas.is-on { visibility: visible; }
+.hc-frame-meas-line, .hc-frame-meas-ext, .hc-frame-meas-label { position: absolute; left: 0; top: 0; }
+.hc-frame-meas-line { background: var(--hc-frame-red); }
+.hc-frame-meas-line::before, .hc-frame-meas-line::after { content: ""; position: absolute; background: var(--hc-frame-red); }
+.hc-frame-meas-line.-h::before, .hc-frame-meas-line.-h::after { top: -3px; width: 1px; height: 7px; }
+.hc-frame-meas-line.-h::before { left: 0; } .hc-frame-meas-line.-h::after { right: 0; }
+.hc-frame-meas-line.-v::before, .hc-frame-meas-line.-v::after { left: -3px; height: 1px; width: 7px; }
+.hc-frame-meas-line.-v::before { top: 0; } .hc-frame-meas-line.-v::after { bottom: 0; }
+.hc-frame-meas-ext { border-left: 1px dashed var(--hc-frame-red); border-top: 1px dashed var(--hc-frame-red); opacity: .55; box-sizing: border-box; }
+.hc-frame-meas-label {
+  padding: 3px 5px; border-radius: 3px; white-space: nowrap;
+  background: var(--hc-frame-red); color: #fff;
+  font-size: 10px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+}
+.hc-frame-meas-label.-h { margin: -24px 0 0 0; translate: -50% 0; }
+.hc-frame-meas-label.-v { margin: 0 0 0 9px; translate: 0 -50%; }
+
+/* ---------- collaborators ---------- */
+.hc-frame-cur { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.hc-frame-cur-drift {
+  position: absolute; left: 0; top: 0;
+  transform: translate3d(calc(var(--ox) * var(--p1)), calc(var(--oy) * var(--p1)), 0);
+  opacity: calc(1 - var(--p1) * 1.15);
+}
+.hc-frame-cur-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hc-frame-arrow { position: absolute; left: -1.5px; top: -1.5px; display: block; overflow: visible; }
+.hc-frame-arrow path { fill: var(--c); stroke: var(--hc-frame-ground); stroke-width: 1; stroke-linejoin: round; }
+.hc-frame-cur-tag {
+  position: absolute; left: 11px; top: 15px; padding: 4px 7px; border-radius: 2px 8px 8px 8px; white-space: nowrap;
+  background: var(--c); color: var(--ct); font-size: 11px; font-weight: 500; letter-spacing: .01em;
+}
+.hc-frame-cur--fahim    { --c: var(--hc-frame-blue); --ct: #fff; }
+.hc-frame-cur--pm       { --c: var(--hc-frame-lime); --ct: #1a1915; }
+.hc-frame-cur--dev      { --c: var(--hc-frame-ink);  --ct: var(--hc-frame-ground); }
+.hc-frame-cur--research { --c: var(--hc-frame-mut);  --ct: var(--hc-frame-ground); }
+/* lime on the light ground needs an ink edge to hold its shape */
+html:not(.hero-dark) .hc-frame-cur--pm .hc-frame-arrow path { stroke: #1a1915; stroke-width: .75; }
+html:not(.hero-dark) .hc-frame-cur--pm .hc-frame-cur-tag { box-shadow: inset 0 0 0 1px rgb(26 25 21 / .16); }
+
+/* a dropped comment: the bubble grows out of the point that was clicked */
+.hc-frame-note { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: calc(1 - var(--p1) * 3); }
+.hc-frame-note-in {
+  position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 7px;
+  padding: 5px 11px 5px 5px; border-radius: 14px 14px 14px 2px; white-space: nowrap;
+  background: var(--hc-frame-paper); color: var(--hc-frame-ink); border: 1px solid var(--hc-frame-hair);
+  font-size: 12px; letter-spacing: 0; transform-origin: 0 100%; opacity: 0;
+}
+.hc-frame-note-in.is-static { opacity: 1; }
+.hc-frame-note-av {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; border-radius: 50%;
+  font-size: 9px; font-weight: 600; letter-spacing: 0;
+}
+.hc-frame-note--pm .hc-frame-note-av  { background: var(--hc-frame-lime); color: #1a1915; }
+.hc-frame-note--dev .hc-frame-note-av { background: var(--hc-frame-ink); color: var(--hc-frame-ground); }
+
+/* ---------- below 1024px: one ruler, two people, no measuring ---------- */
+@media (max-width: 1023px) {
+  .hc-frame-ruler-y, .hc-frame-ruler-corner, .hc-frame-guide.-h, .hc-frame-meas, .hc-frame-wide { display: none; }
+  .hc-frame-tag { font-size: 9px; bottom: calc(100% + 6px); }
+  .hc-frame-size { font-size: 9px; padding: 3px 6px; }
+  .hc-frame-cur-tag { left: auto; right: -10px; top: 18px; border-radius: 8px 2px 8px 8px; font-size: 10px; padding: 3px 6px; }
+  .hc-frame-note-in { font-size: 11px; }
+}

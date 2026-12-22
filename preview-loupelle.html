@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Design System — Loupelle</title>
 
-<!-- Web-safe stand-ins: Inter Tight (for the brand sans), Urbanist (for the geometric display), DM Mono (exact) -->
+<!-- Fonts: Stack Sans Headline (headings/display), Geist (body), DM Mono (labels) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter+Tight:wght@400&family=Urbanist:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Geist:wght@100..900&family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
 
 <style>
   :root {
@@ -53,8 +53,8 @@
     --ease-out-expo: cubic-bezier(.19, 1, .22, 1);
 
     /* Fonts */
-    --font-sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;  /* stands in for Beausite */
-    --font-display: 'Urbanist', 'Futura', sans-serif;                 /* stands in for CM Geom */
+    --font-sans: 'Geist', 'Helvetica Neue', Arial, sans-serif;            /* body / paragraphs */
+    --font-display: 'Stack Sans Headline', 'Helvetica Neue', sans-serif; /* headings / display */
     --font-mono: 'DM Mono', ui-monospace, monospace;
 
     /* Photographic placeholders (no real imagery ships with the preview) */
@@ -89,6 +89,7 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; letter-spacing: inherit; }
   img, svg { display: block; }
   h1, h2, h3, h4, p { font-weight: 400; }
+  h1, h2, h3, h4, h5, h6, .t-h1, .t-h2, .t-h3, .t-h4 { font-family: var(--font-display); }
 
   /* ---------- type ---------- */
   .t-mono { font-family: var(--font-mono); font-size: .65rem; letter-spacing: .03em; line-height: 1.1; text-transform: uppercase; }
@@ -642,13 +643,13 @@
   </div>
   <div class="pairing">
     <div class="font-card">
-      <p class="t-mono">Sans · Inter Tight (stand-in)</p>
+      <p class="t-mono">Body · Geist</p>
       <p class="big">Aa</p>
       <p class="t-body">Headline, body and captions. Weight 400 only, −0.02em tracking, line height 1.15.</p>
       <p class="t-mono muted glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
     </div>
     <div class="font-card">
-      <p class="t-mono">Display · Urbanist (stand-in)</p>
+      <p class="t-mono">Heading · Stack Sans Headline</p>
       <p class="big -display">Aa</p>
       <p class="t-body">Geometric poster face. One word per screen, 250px, letter-split, on lime.</p>
       <p class="t-mono muted glyphs">keep what you love</p>

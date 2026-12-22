@@ -1,0 +1,117 @@
+/* =========================================================
+   HERO CONCEPT "type" — the heading is a live type specimen.
+   The heading is set very large; js/hero/type.js rules its metric
+   lines (cap height, x-height, baseline, descender) across the
+   viewport, and the cursor's x position drives the weight.
+   ========================================================= */
+
+/* ---------- the heading ---------- */
+/* the specimen sits still: no perspective zoom or lift on arrival, so the guides can sit exactly on the letters
+   (the characters still type themselves in) */
+html[data-hero="type"] .hero .title-wrapper,
+html[data-hero="type"] .hero.is-active .title-wrapper { transform: none; transition: none; }
+html[data-hero="type"] .hero .title,
+html[data-hero="type"] .hero.is-active .title { transform: none; transition: none; }
+
+html[data-hero="type"] .hero .title {
+  /* --hc-type-fs / --hc-type-wght are written by js/hero/type.js on the title element; the fallbacks stand without it */
+  font-size: var(--hc-type-fs, clamp(1.65rem, 10vw, 11svh));
+  font-weight: var(--hc-type-wght, 400);
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  font-synthesis: none;
+  font-optical-sizing: auto;
+}
+@media (min-width: 1024px) {
+  html[data-hero="type"] .hero .title { font-size: var(--hc-type-fs, clamp(3rem, 7vw, 26svh)); }
+}
+/* small screens: three lines (Design / communicates. / Art connects.) so the type can stay large */
+@media (max-width: 1023px) {
+  html[data-hero="type"] .hero .title .word.fade-out { display: block; }
+  html[data-hero="type"] .hero .title > br { display: none; }
+}
+
+/* ---------- the stage: guides, readout, weight axis ---------- */
+.hc-type {
+  z-index: -1; /* behind the letters, above the ground */
+  --hc-type-ink: #1a1915;
+  --hc-type-mut: #82868e;
+  --hc-type-hair: rgb(26 25 21 / .12);
+  --hc-type-hair-strong: rgb(26 25 21 / .34);
+  --hc-type-edge: calc(var(--grid-margin) * 2);
+  font-family: var(--font-body);
+  font-size: 10px; line-height: 1; letter-spacing: .04em; text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--hc-type-mut);
+}
+html.hero-dark .hc-type {
+  --hc-type-ink: #f4f3f0;
+  --hc-type-mut: #8f939a;
+  --hc-type-hair: rgb(255 255 255 / .14);
+  --hc-type-hair-strong: rgb(255 255 255 / .36);
+}
+
+/* measuring probe: same font box as one line of the heading, never seen */
+.hc-type-probe { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; letter-spacing: 0; text-transform: none; pointer-events: none; }
+.hc-type-probe i { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+
+/* one wrapper per line of text; it follows what the scroll does to that line */
+.hc-type-line { position: absolute; left: 0; right: 0; top: 0; height: 0; }
+.hc-type-line.is-fade { opacity: calc(1 - var(--p1) * 1.5); }
+.hc-type-line.is-slide {
+  transform: translate3d(0, calc(var(--hc-type-shift, 0px) * var(--p1)), 0);
+  opacity: calc(1 - var(--p2) * 12);
+}
+
+/* a guide: [edge tick][label][rule to the far edge]; mirrored for lines labelled on the right */
+.hc-type-g { position: absolute; left: 0; right: 0; top: 0; height: 1px; display: flex; align-items: center; }
+.hc-type-line.is-r .hc-type-g { flex-direction: row-reverse; }
+.hc-type-tick, .hc-type-rule { align-self: stretch; background: var(--hc-type-hair); }
+.hc-type-tick { flex: 0 0 var(--hc-type-edge); }
+.hc-type-rule { flex: 1 1 auto; min-width: 0; transform-origin: 0 50%; }
+.hc-type-line.is-r .hc-type-rule { transform-origin: 100% 50%; }
+.hc-type-g--base .hc-type-tick, .hc-type-g--base .hc-type-rule { background: var(--hc-type-hair-strong); }
+.hc-type-lab { flex: none; display: flex; gap: .6em; padding: 0 .8em; white-space: nowrap; }
+.hc-type-v { color: var(--hc-type-ink); font-weight: 500; }
+
+/* specimen readout, bottom right (the role label has the bottom left) */
+.hc-type-read {
+  position: absolute;
+  right: var(--hc-type-edge);
+  bottom: calc(var(--grid-margin) + var(--header-height) * .5);
+  transform: translateY(50%);
+  opacity: calc(1 - var(--p1) * 1.5);
+}
+.hc-type-read-in { display: flex; gap: 2.2em; }
+.hc-type-cell { display: flex; gap: .6em; white-space: nowrap; }
+.hc-type-cell b { color: var(--hc-type-ink); font-weight: 500; }
+.hc-type-cell b[data-k="wght"] { min-width: 2.1em; }
+
+/* weight axis: one vertical hairline under the cursor */
+.hc-type-axis { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; opacity: calc(1 - var(--p1) * 1.5); will-change: transform; }
+.hc-type-axis-in { position: absolute; inset: 0; background: #0671ff; opacity: 0; transition: opacity .6s var(--ease-out-power2); }
+.hc-type-axis.is-on .hc-type-axis-in { opacity: .85; }
+.hc-type-axis-lab {
+  position: absolute; left: .7em; top: calc(var(--grid-margin) + var(--header-height) + 1.4rem);
+  display: flex; gap: .6em; white-space: nowrap; color: #0671ff;
+  opacity: 0; transition: opacity .6s var(--ease-out-power2);
+}
+.hc-type-axis.is-on .hc-type-axis-lab { opacity: 1; }
+.hc-type-axis.is-flip .hc-type-axis-lab { left: auto; right: .7em; }
+
+/* ---------- below 1024px: fewer labels, values only, readout under the nav ---------- */
+@media (max-width: 1023px) {
+  .hc-type { --hc-type-edge: var(--grid-margin); }
+  .hc-type-k { display: none; }
+  .hc-type-g--cap .hc-type-lab, .hc-type-g--desc .hc-type-lab { display: none; }
+  .hc-type-lab { padding: 0 .6em; }
+  .hc-type-read {
+    left: 0; right: 0; bottom: auto;
+    top: calc(var(--grid-margin) + var(--header-height) + 1.1rem);
+    transform: none; display: flex; justify-content: center;
+  }
+  .hc-type-read-in { gap: 1.4em; }
+  .hc-type-cell span { display: none; }
+  .hc-type-axis { display: none; }
+}

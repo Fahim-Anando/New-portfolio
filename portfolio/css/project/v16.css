@@ -1,0 +1,15 @@
+@import url('index.css?v=6');
+/* 16 · INDEX C: the facts in a card in the fixed rail, in view the whole way; a pager at the bottom */
+#project > .rail { top: 6.5rem; width: 14rem; }
+.fcard { padding: 1rem; border-radius: 8px; background: var(--c-white); margin-bottom: 2rem; }
+.fcard .nm { margin: .9rem 0 1.1rem; font: 400 1.2rem/1 var(--font-display); letter-spacing: -.02em; }
+.fcard .facts-top dd { font-size: .8rem; }
+.head h1 { font-size: clamp(1.8rem, 2.6vw, 2.2rem); line-height: 1.1; letter-spacing: -.03em; margin-top: 0; }
+.facts-top.-inline { display: none; }
+.dockpager { position: fixed; left: var(--grid-margin); bottom: 1rem; z-index: 60; display: flex; align-items: center; gap: .2rem; height: 2.7rem; padding: .22rem; border-radius: .3rem; background: #151515; color: var(--c-beige); font-size: .8rem; }
+.dockpager span { padding: 0 .9rem; white-space: nowrap; color: #b9b7b1; }
+.dockpager b { color: var(--c-beige); font-weight: 400; }
+.dockpager a { display: grid; place-items: center; width: 2.26rem; height: 100%; border-radius: .18rem; background: var(--c-white); color: #151515; transition: background .3s, color .3s; }
+.dockpager a:hover { background: #1f6ef1; color: #fff; }
+@media (max-width: 1100px) { .facts-top.-inline { display: grid; } .dockpager { left: 50%; transform: translateX(-50%); bottom: 4rem; } }
+@media (min-width: 1101px) { .col { margin-left: max(calc(var(--grid-margin) + 18rem), calc(50vw - 20rem)); } }

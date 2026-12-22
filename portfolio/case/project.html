@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project · Fahim Anando</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/project/base.css?v=4" />
+  <script>
+    // ?v=1-18 picks the layout; only that layout's stylesheet loads
+    const pv = Math.min(18, Math.max(1, parseInt(new URLSearchParams(location.search).get('v'), 10) || 18))
+    document.write('<link rel="stylesheet" href="../css/project/v' + pv + '.css?v=13">')
+  </script>
+</head>
+<body>
+  <div id="project"></div>
+  <script src="../js/project/data.js?v=5"></script>
+  <script src="../js/project/render.js?v=13"></script>
+</body>
+</html>

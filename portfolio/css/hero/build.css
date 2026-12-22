@@ -1,0 +1,193 @@
+/* build — the heading sits in the upper third; one product window rises from the bottom edge and
+   builds itself: 01 wireframe → 02 components → 03 finished. The three stages are states of the same
+   elements (.hc-build-is-s1 / .hc-build-is-s2 / .hc-build-is-s3 on .hc-build-win); js/hero/build.js only sequences the class. */
+
+/* ---------- heading: up into the upper third ---------- */
+html[data-hero="build"] {
+  --hc-build-shift: max(4lvh, min(24lvh, calc(50lvh - 70px - 3.5rem))); /* how far the heading's centre moves up */
+  --hc-build-half: 2.5rem;  /* generous bound for half the heading's height (2 lines of 1.65rem) */
+  --hc-build-gap: 1.75rem;  /* clear air between heading and window */
+}
+@media (min-width: 1024px) {
+  html[data-hero="build"] {
+    --hc-build-shift: max(4lvh, min(23lvh, calc(50lvh - 70px - 6.5rem)));
+    --hc-build-half: 4.5rem; /* 2 lines of 3rem, minus the 1.5rem lift site.css gives the title */
+    --hc-build-gap: 1.5rem;
+  }
+}
+/* `translate` composes with the wrapper's own transform/transition (the intro's translateZ) instead of replacing it */
+html[data-hero="build"] .hero .title-wrapper { translate: 0 calc(var(--hc-build-shift) * -1); }
+/* the intro zooms the heading in from depth: aim the vanishing point at the heading's new centre so it doesn't drift */
+html[data-hero="build"] .hero > .sticky { perspective-origin: 50% calc(50% - var(--hc-build-shift)); }
+
+/* ---------- the window's slot: top is derived from the heading, bottom is always below the fold ---------- */
+.hc-build-sink {
+  --w: 92vw; --u: calc(var(--w) / 52);
+  --top: calc(50lvh - var(--hc-build-shift) + var(--hc-build-half) + var(--hc-build-gap));
+  --surf: #fff; --bg2: #f8f7f4; --ink: #1a1915; --mut: #82868e;
+  --hair: rgb(26 25 21 / .12); --wire: rgb(26 25 21 / .1); --fill: #efeeea; --fill2: #dddcd7;
+  --blue: #0671ff; --blue-soft: rgb(6 113 255 / .14); --lime: #e3f794; --on-lime: #1a1915;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  position: absolute; left: 0; right: 0; margin: 0 auto; width: var(--w);
+  top: var(--top); height: calc(100lvh - var(--top) + 12lvh);
+  translate: 0 calc(var(--p1, 0) * 7lvh + var(--p2, 0) * 8lvh); /* sinks back a little as the page scrolls */
+}
+@media (min-width: 600px) { .hc-build-sink { --w: 84vw; --u: calc(var(--w) / 72); } }
+@media (min-width: 1024px) { .hc-build-sink { --w: 66vw; --u: calc(var(--w) / 100); } }
+html.hero-dark .hc-build-sink {
+  --surf: #1c1c1c; --bg2: #181818; --ink: #f4f3f0; --mut: #8f939a;
+  --hair: rgb(255 255 255 / .14); --wire: rgb(255 255 255 / .12); --fill: #272727; --fill2: #3a3a3a;
+  --blue-soft: rgb(6 113 255 / .26);
+}
+
+.hc-build-win {
+  height: 100%; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surf); color: var(--ink);
+  border: 1px solid var(--hair); border-bottom: 0; border-radius: min(12px, 1.4 * var(--u)) min(12px, 1.4 * var(--u)) 0 0;
+  font-family: var(--font-body); font-size: calc(1.25 * var(--u)); line-height: 1; text-align: left;
+  will-change: transform;
+}
+.hc-build-win *, .hc-build-win *::before { box-sizing: border-box; }
+
+/* ---------- title bar (chrome: not staged) ---------- */
+.hc-build-bar {
+  flex: none; height: max(30px, 4 * var(--u)); padding: 0 max(10px, 1.4 * var(--u));
+  display: flex; align-items: center; gap: max(10px, 1.4 * var(--u)); border-bottom: 1px solid var(--hair);
+}
+.hc-build-dots { display: flex; gap: 5px; }
+.hc-build-dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--hair); }
+.hc-build-file { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); white-space: nowrap; display: none; }
+.hc-build-stages { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.hc-build-stages span { color: var(--mut); opacity: .6; transition: color .5s var(--ease), opacity .5s var(--ease); display: none; }
+.hc-build-stages span.hc-build-is-on { color: var(--ink); opacity: 1; display: inline; }
+@media (min-width: 1024px) {
+  .hc-build-file { display: block; }
+  .hc-build-stages span { display: inline; }
+}
+
+/* ---------- layout ---------- */
+.hc-build-body { flex: 1; min-height: 0; display: flex; }
+.hc-build-side {
+  display: none; flex: none; width: calc(19 * var(--u)); padding: calc(1.8 * var(--u)) calc(1.4 * var(--u));
+  border-right: 1px solid var(--hair); flex-direction: column; gap: calc(.5 * var(--u));
+}
+@media (min-width: 1024px) { .hc-build-side { display: flex; } }
+.hc-build-brand { display: flex; align-items: center; gap: calc(.9 * var(--u)); margin: 0 0 calc(1.6 * var(--u)) calc(.7 * var(--u)); font-weight: 600; font-size: calc(1.4 * var(--u)); }
+.hc-build-main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(1.5 * var(--u));
+  padding: calc(2 * var(--u)) calc(2.2 * var(--u)) 0; background-color: var(--bg2);
+  transition: background-color .6s var(--ease);
+}
+.hc-build-head { display: flex; align-items: center; gap: calc(1 * var(--u)); }
+.hc-build-head > div:first-child { margin-right: auto; display: flex; flex-direction: column; gap: calc(.7 * var(--u)); align-items: flex-start; }
+.hc-build-h { font-family: var(--font-display); font-size: calc(2.3 * var(--u)); letter-spacing: -.01em; }
+.hc-build-sub { color: var(--mut); }
+.hc-build-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(1.2 * var(--u)); }
+.hc-build-stat { padding: calc(1.5 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(1 * var(--u)); min-width: 0; }
+.hc-build-num { font-family: var(--font-display); font-size: calc(2.7 * var(--u)); font-variant-numeric: tabular-nums; min-width: 4.6ch; letter-spacing: -.01em; }
+.hc-build-delta { display: flex; align-items: center; gap: calc(.7 * var(--u)); }
+.hc-build-chart { padding: calc(1.5 * var(--u)); display: flex; flex-direction: column; gap: calc(1.3 * var(--u)); }
+.hc-build-chart-head { display: flex; align-items: center; gap: calc(1.4 * var(--u)); }
+.hc-build-chart-head > :first-child { margin-right: auto; font-weight: 600; }
+.hc-build-key { display: flex; align-items: center; gap: calc(.6 * var(--u)); color: var(--mut); }
+.hc-build-table { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.hc-build-row {
+  display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: center; gap: calc(1 * var(--u));
+  padding: calc(1 * var(--u)) calc(1.5 * var(--u)); border-top: 1px solid var(--hair);
+}
+.hc-build-row:first-child { border-top: 0; color: var(--mut); padding-block: calc(1.2 * var(--u)); }
+.hc-build-row > * { justify-self: start; }
+.hc-build-row > .hc-build-amt { justify-self: end; font-variant-numeric: tabular-nums; }
+.hc-build-who { display: flex; align-items: center; gap: calc(.9 * var(--u)); min-width: 0; }
+.hc-build-row > .hc-build-prog, .hc-build-row > .hc-build-progh { display: none; }
+@media (min-width: 1024px) {
+  .hc-build-row { grid-template-columns: 2.2fr 1fr 1fr 1.5fr; }
+  .hc-build-row > .hc-build-prog { display: block; justify-self: stretch; }
+  .hc-build-row > .hc-build-progh { display: inline-block; }
+}
+@media (max-width: 1023px) { .hc-build-opt { display: none !important; } }
+
+/* ---------- pieces: base rules are stage 02 (greyscale components) ---------- */
+.hc-build-t, .hc-build-b, .hc-build-x, .hc-build-bars i, .hc-build-prog i, .hc-build-grid, .hc-build-t::before {
+  transition: color .5s var(--ease), background-color .5s var(--ease), border-color .5s var(--ease),
+    border-radius .5s var(--ease), opacity .5s var(--ease), transform .9s var(--ease);
+}
+/* text: real text in every stage; in the wireframe it is transparent under a grey bar of exactly its own width */
+.hc-build-t { position: relative; display: inline-block; white-space: nowrap; }
+.hc-build-t::before { content: ""; position: absolute; inset: 18% 0; border-radius: calc(.25 * var(--u)); background-color: var(--wire); opacity: 0; }
+/* blocks: every block keeps a 1px border so nothing shifts between stages */
+.hc-build-b { position: relative; border: 1px solid transparent; }
+/* crossed-box placeholder */
+.hc-build-x { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; overflow: visible; }
+.hc-build-x line { stroke: var(--hair); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+.hc-build-card { background-color: var(--surf); border-color: var(--hair); border-radius: calc(1 * var(--u)); }
+.hc-build-btn { padding: calc(.95 * var(--u)) calc(1.4 * var(--u)); border-radius: calc(.7 * var(--u)); border-color: var(--hair); background-color: var(--surf); font-weight: 500; white-space: nowrap; }
+.hc-build-btn.hc-build-is-pri { background-color: var(--mut); border-color: transparent; color: var(--surf); }
+.hc-build-chip { padding: calc(.45 * var(--u)) calc(.8 * var(--u)); border-radius: calc(2 * var(--u)); background-color: var(--fill); font-size: calc(1.1 * var(--u)); font-weight: 500; white-space: nowrap; }
+.hc-build-nav { display: flex; align-items: center; gap: calc(.9 * var(--u)); padding: calc(.85 * var(--u)) calc(.7 * var(--u)); border-radius: calc(.7 * var(--u)); color: var(--mut); }
+.hc-build-nav.hc-build-is-cur { background-color: var(--fill); color: var(--ink); font-weight: 500; }
+.hc-build-ico { flex: none; width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); border-radius: calc(.4 * var(--u)); background-color: var(--fill2); }
+.hc-build-mark { flex: none; width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); border-radius: calc(.6 * var(--u)); background-color: var(--mut); }
+.hc-build-av {
+  flex: none; width: calc(2.3 * var(--u)); height: calc(2.3 * var(--u)); border-radius: 50%; background-color: var(--fill2);
+  display: grid; place-items: center; font-size: calc(.95 * var(--u)); font-weight: 600; color: var(--ink);
+}
+.hc-build-dot { flex: none; width: calc(.9 * var(--u)); height: calc(.9 * var(--u)); border-radius: 50%; background-color: var(--fill2); }
+
+/* chart: the plot's box matches the SVG viewBox (100 × 24) so the line is never distorted */
+.hc-build-plot { aspect-ratio: 100 / 24; border-radius: calc(.4 * var(--u)); }
+.hc-build-grid { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.hc-build-grid i { height: 1px; background: var(--hair); }
+.hc-build-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2.2%; padding: 0 1.1%; }
+.hc-build-bars i { flex: 1; border-radius: calc(.3 * var(--u)) calc(.3 * var(--u)) 0 0; background-color: var(--fill2); transform-origin: 50% 100%; }
+.hc-build-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .4s var(--ease); }
+.hc-build-line path { fill: none; stroke: var(--blue); stroke-width: .32; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0s .45s; }
+.hc-build-end {
+  position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); margin: calc(-.5 * var(--u)) 0 0 calc(-.5 * var(--u));
+  border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 calc(.25 * var(--u)) var(--surf); transform: scale(0); transition: transform .3s var(--ease);
+}
+.hc-build-prog { height: calc(.6 * var(--u)); border-radius: calc(.3 * var(--u)); background-color: var(--fill); overflow: hidden; }
+.hc-build-prog i { display: block; height: 100%; border-radius: inherit; background-color: var(--fill2); transform-origin: 0 50%; }
+
+/* one by one: each piece waits its turn (--d, set in JS, in DOM order). Only on the way up — the dissolve
+   back to the wireframe (.hc-build-is-s1 has no delay) happens all at once. */
+.hc-build-win.hc-build-is-s2 :is(.hc-build-t, .hc-build-b, .hc-build-x, .hc-build-bars i, .hc-build-prog i, .hc-build-grid),
+.hc-build-win.hc-build-is-s2 .hc-build-t::before { transition-delay: var(--d, 0s); }
+.hc-build-win.hc-build-is-s3 :is(.hc-build-t, .hc-build-b, .hc-build-bars i, .hc-build-prog i) { transition-delay: calc(var(--d, 0s) * .45); }
+
+/* ---------- stage 01: wireframe ---------- */
+.hc-build-win.hc-build-is-s1 .hc-build-main { background-color: transparent; }
+.hc-build-win.hc-build-is-s1 .hc-build-t { color: transparent; }
+.hc-build-win.hc-build-is-s1 .hc-build-t::before { opacity: 1; }
+.hc-build-win.hc-build-is-s1 .hc-build-b { background-color: transparent; border-color: var(--hair); border-radius: 0; }
+/* only blocks that carry raw text hide it themselves: an inherited colour change would restart the children's transitions */
+.hc-build-win.hc-build-is-s1 :is(.hc-build-chip, .hc-build-btn, .hc-build-av) { color: transparent; }
+.hc-build-win.hc-build-is-s1 .hc-build-x { opacity: 1; }
+.hc-build-win.hc-build-is-s1 .hc-build-grid { opacity: 0; }
+.hc-build-win.hc-build-is-s1 .hc-build-bars i { transform: scaleY(0); }
+.hc-build-win.hc-build-is-s1 .hc-build-prog i { transform: scaleX(0); }
+
+/* ---------- stage 03: finished — colour arrives ---------- */
+.hc-build-win.hc-build-is-s3 .hc-build-mark { background-color: var(--blue); }
+.hc-build-win.hc-build-is-s3 .hc-build-btn.hc-build-is-pri { background-color: var(--blue); color: #fff; }
+.hc-build-win.hc-build-is-s3 .hc-build-nav.hc-build-is-cur { background-color: var(--lime); }
+.hc-build-win.hc-build-is-s3 .hc-build-nav.hc-build-is-cur .hc-build-t { color: var(--on-lime); }
+.hc-build-win.hc-build-is-s3 .hc-build-nav.hc-build-is-cur .hc-build-ico { background-color: var(--on-lime); }
+.hc-build-win.hc-build-is-s3 .hc-build-chip.hc-build-is-up { background-color: var(--lime); color: var(--on-lime); }
+.hc-build-win.hc-build-is-s3 .hc-build-chip.hc-build-is-rev { background-color: var(--blue-soft); color: var(--blue); }
+html.hero-dark .hc-build-win.hc-build-is-s3 .hc-build-chip.hc-build-is-rev { color: #7db4ff; }
+.hc-build-win.hc-build-is-s3 .hc-build-av.hc-build-is-a { background-color: var(--blue); color: #fff; }
+.hc-build-win.hc-build-is-s3 .hc-build-av.hc-build-is-b { background-color: var(--lime); color: var(--on-lime); }
+.hc-build-win.hc-build-is-s3 .hc-build-av.hc-build-is-c { background-color: var(--ink); color: var(--surf); }
+.hc-build-win.hc-build-is-s3 .hc-build-dot.hc-build-is-bar { background-color: var(--blue-soft); }
+.hc-build-win.hc-build-is-s3 .hc-build-dot.hc-build-is-ln { background-color: var(--blue); }
+.hc-build-win.hc-build-is-s3 .hc-build-bars i { background-color: var(--blue-soft); }
+.hc-build-win.hc-build-is-s3 .hc-build-bars i.hc-build-is-hi { background-color: var(--blue); }
+.hc-build-win.hc-build-is-s3 .hc-build-prog i { background-color: var(--blue); }
+.hc-build-win.hc-build-is-s3 .hc-build-line { opacity: 1; transition: none; }
+.hc-build-win.hc-build-is-s3 .hc-build-line path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.8s cubic-bezier(.65, 0, .35, 1) .5s; }
+.hc-build-win.hc-build-is-s3 .hc-build-end { transform: scale(1); transition: transform .5s var(--ease) 2.2s; }
+
+/* reduced motion: the finished state, drawn once */
+.hc-build-win.hc-build-is-static, .hc-build-win.hc-build-is-static *, .hc-build-win.hc-build-is-static *::before { transition: none !important; }

@@ -1,0 +1,22 @@
+/* 7 · OUTCOME FIRST, after meetluc.com: the result is the headline, a "What I did" row, labels stuck left */
+.hero, .big, .ch2, .res, #project > .next { width: min(60rem, calc(100vw - var(--grid-margin) * 2)); margin-inline: auto; }
+.hero { padding: 4rem 0 3rem; }
+.who { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.who b { font: 400 1rem/1 var(--font-display); }
+.who > span:not(.mark) { color: var(--mute); flex-basis: 100%; font-size: .9rem; }
+.hero h1 { font-size: clamp(2.1rem, 3.6vw, 3.4rem); line-height: 1.06; letter-spacing: -.035em; max-width: 17em; margin-bottom: 2rem; }
+.hero .ch { margin: .5rem 0 1.6rem; max-width: 36rem; color: #4a4843; }
+.did { display: flex; flex-wrap: wrap; gap: var(--grid-gutter); margin-top: .7rem; }
+.did li { display: grid; justify-items: start; gap: .9rem; padding: .9rem 1rem; min-width: 9rem; border-radius: 8px; background: var(--c-white); font-size: .9rem; }
+.did svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ch2 { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 2.5rem; padding-top: 6rem; }
+.stick { position: sticky; top: 5.5rem; align-self: start; }
+.ch2 h2 { font-size: 2.05rem; line-height: 1.1; letter-spacing: -.03em; margin-bottom: 1rem; }
+.ch2 p { max-width: 36rem; margin-bottom: .8rem; color: #4a4843; }
+.ch2 .m { margin-top: 1.5rem; }
+.ch2 .m.-tall { width: min(20rem, 70%); aspect-ratio: 9 / 16; }
+.ch2 .m.-tall video, .ch2 .m.-tall img { object-fit: contain; }
+.res { margin-top: 6rem; padding: 2rem; border-radius: 8px; background: var(--c-white); }
+.res .big-t { font: 400 clamp(1.4rem, 2.4vw, 2.05rem)/1.12 var(--font-display); letter-spacing: -.03em; margin: .8rem 0 2rem; max-width: 22em; }
+#project > .next { margin-top: 3rem; }
+@media (max-width: 760px) { .ch2 { grid-template-columns: 1fr; gap: .6rem; } .stick { position: static; } }

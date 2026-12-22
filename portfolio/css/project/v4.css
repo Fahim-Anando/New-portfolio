@@ -1,0 +1,22 @@
+/* 4 · FULL BLEED, after bogdan.vision: the hero video fills the screen, title over it, then a mosaic */
+html:not(.-bare) #project { padding-top: 0; }
+.bleed { position: relative; height: 100svh; }
+.bleed .m { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; opacity: 1; transform: none; }
+.bleed::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgb(21 21 21 / .55)); pointer-events: none; }
+.over { position: absolute; left: var(--grid-margin); right: var(--grid-margin); bottom: 3rem; z-index: 1; color: var(--c-beige); }
+.over h1 { max-width: 15em; font-size: clamp(2.1rem, 4.7vw, 5.2rem); line-height: 1.04; letter-spacing: -.035em; }
+#project > .facts-row, .mosaic, #project > .next { margin-inline: var(--grid-margin); }
+#project > .facts-row { padding: 2rem 0; border-bottom: 1px solid var(--line); }
+.mosaic { display: grid; gap: 5rem; padding-top: 5rem; }
+.row { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--grid-gutter); align-items: start; }
+.row .lbl { grid-column: 1 / span 2; }
+.row .lbl h2 { font-size: 1.2rem; line-height: 1.1; margin-bottom: .8rem; }
+.row .lbl p { color: #4a4843; margin-bottom: .6rem; font-size: .9rem; }
+.row .m { grid-column: 3 / -1; }
+.row.r1 .lbl { grid-column: 5 / -1; grid-row: 1; }
+.row.r1 .m { grid-column: 1 / span 4; }
+.row .m + .m { grid-column: 3 / span 2; }
+.row .m.-tall { aspect-ratio: 3 / 4; }
+.row .m.-tall img, .row .m.-tall video { object-fit: contain; }
+#project > .next { margin-top: 8rem; }
+@media (max-width: 860px) { .row .lbl, .row .m, .row.r1 .lbl, .row.r1 .m, .row .m + .m { grid-column: 1 / -1; grid-row: auto; } }

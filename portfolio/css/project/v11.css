@@ -1,0 +1,54 @@
+/* 11 · LAMP, after "Lamp follows cursor" (Letterfield, via inspora.design), on the site's dark ground:
+   the page sits in low light; a small beige lamp rides the rail under the heading you are near and
+   lights that part of the page. Every band is a different kind of section. */
+:root { --lx: 50vw; --ly: 60vh; }
+.dim { position: fixed; inset: 0; z-index: 30; pointer-events: none;
+  background: radial-gradient(ellipse 34rem 20rem at var(--lx) calc(var(--ly) - 5rem), transparent 0, transparent 22%, rgb(21 21 21 / .5) 60%, rgb(21 21 21 / .82) 100%); }
+/* the warm pool itself: beige light, added on top */
+.dim::after { content: ''; position: absolute; inset: 0; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 22rem 12rem at var(--lx) calc(var(--ly) - 3.5rem), rgb(244 243 240 / .09), transparent 70%); }
+.lamp { position: fixed; left: var(--lx); top: var(--ly); z-index: 31; pointer-events: none; transform: translate(-50%, -50%); }
+.lamp i { display: block; width: 2.6rem; height: .7rem; border-radius: 99rem; background: var(--c-beige);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 -.2rem 1.2rem rgb(244 243 240 / .55), 0 -1rem 3rem rgb(244 243 240 / .25); }
+.lamp i::after { content: ''; position: absolute; left: 50%; top: -.35rem; width: .45rem; height: .45rem; margin-left: -.225rem; border-radius: 50%; background: var(--c-yellow); box-shadow: 0 0 .8rem var(--c-yellow); }
+.rail { display: block; height: 1px; margin: 1.4rem 0 1.4rem; background: var(--line); transition: background .4s; }
+.rail.is-on { background: rgb(244 243 240 / .45); }
+.site-nav, .vswitch { z-index: 50; }
+
+.band { margin-inline: var(--grid-margin); padding-top: 7rem; }
+.hero.band { padding-top: 7rem; }
+.hero h1 { max-width: 15em; font-size: clamp(2.1rem, 4.7vw, 5.2rem); line-height: 1.06; letter-spacing: -.035em; margin-top: 1rem; }
+.hero .intro { max-width: 30rem; color: #b9b7b1; margin-bottom: 3rem; }
+#project p:not(.kick):not(.t-h4) { color: #b9b7b1; }
+.full .m { border-radius: 8px; }
+.cap2 { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--grid-gutter); margin-top: 1.5rem; }
+.cap2 > * { grid-column: 1 / span 5; }
+.cap2 h2 { margin-bottom: 0; }
+.cap2 p { grid-column: 7 / span 5; }
+.cap2 .rail { grid-column: 1 / span 5; }
+.cap2 p:first-of-type { grid-row: 1 / span 3; }
+.phone { display: grid; grid-template-columns: 1fr 1.3fr; gap: 6vw; align-items: center; }
+.phone .ph { display: grid; place-items: center; padding: 3rem 0; border-radius: 8px; background: var(--tile); }
+.phone .ph .m { width: min(17rem, 70%); border-radius: 1.6rem; box-shadow: 0 0 0 6px #0b0b0b; }
+.tx h2 { margin-top: .9rem; }
+.tx p { max-width: 32rem; margin-bottom: .8rem; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); }
+.trio .t-h4 { margin-top: 1rem; line-height: 1.25; max-width: 18em; }
+.trio .rail { margin-bottom: 0; }
+.wide .tx { max-width: 40rem; }
+.wide .m { margin-top: .5rem; }
+.wide .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--grid-gutter); margin-top: 1.5rem; }
+.offset { display: grid; grid-template-columns: 1fr 1.7fr; gap: 4vw; align-items: center; }
+.pair .two, .out .two { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--grid-gutter); align-items: start; margin-top: 2rem; }
+.pair .m.-tall, .out .m.-tall { aspect-ratio: 3 / 4; }
+.pair .m.-tall img, .out .m.-tall img { object-fit: contain; }
+.out h2 { margin-top: 1rem; max-width: 16em; }
+.out > p:not(.kick) { max-width: 36rem; margin-bottom: .8rem; }
+.out .facts-pills { margin-top: 3rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+@media (max-width: 860px) {
+  .cap2 > *, .cap2 p, .cap2 .rail { grid-column: 1 / -1; grid-row: auto !important; }
+  .phone, .trio, .offset, .wide .cols, .pair .two, .out .two { grid-template-columns: 1fr; }
+  .band { padding-top: 5rem; }
+  .dim { background: radial-gradient(ellipse 26rem 18rem at var(--lx) calc(var(--ly) - 4rem), transparent 0, transparent 25%, rgb(21 21 21 / .45) 65%, rgb(21 21 21 / .7) 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .rail { transition: none; } }

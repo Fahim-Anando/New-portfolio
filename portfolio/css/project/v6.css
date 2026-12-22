@@ -1,0 +1,24 @@
+/* 6 · DARK + TICKS, after deeepatel.com, on the site's dark ground (hero-dark #151515): one column, tick scrubber */
+.col { width: min(44rem, calc(100vw - var(--grid-margin) * 2)); margin: 0 auto; padding-top: 3rem; }
+.col h1 { font-size: 2.05rem; line-height: 1.1; letter-spacing: -.03em; }
+.col > .s { margin-top: .7rem; color: var(--mute); max-width: 32rem; }
+.col .m.-panel video, .col .m.-panel img { padding: 6%; }
+.col .m.-tall { aspect-ratio: 4 / 3; }
+.col section { margin-top: 2rem; }
+.col section + section { margin-top: 5rem; }
+.col section h2 { font-size: 1.2rem; margin-bottom: .8rem; }
+.col section p { color: #b9b7b1; margin-bottom: .8rem; }
+.col section .m { margin-top: 1.4rem; }
+.col > .facts-row { margin-top: 2rem; }
+.tl { margin-top: 3.5rem; padding: 1.25rem; border-radius: 8px; background: var(--tile); }
+.tl h2 { font: 400 .65rem/1 var(--font-body); letter-spacing: .03em; text-transform: uppercase; color: var(--c-yellow); margin-bottom: .7rem; }
+.tl p { color: #d8d7d1; }
+.col > .next { margin-top: 7rem; }
+.ticks { position: fixed; left: var(--grid-margin); top: 50%; transform: translateY(-50%); z-index: 4; display: grid; gap: .45rem; }
+.ticks a { display: flex; align-items: center; gap: .6rem; height: 4px; }
+.ticks i { display: block; width: .8rem; height: 1px; background: #55534e; transition: width .4s var(--ease), background .3s; }
+.ticks a.is-on i { width: 1.6rem; background: var(--ink); }
+.ticks span { font-size: .65rem; letter-spacing: .03em; text-transform: uppercase; color: var(--mute); opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.ticks:hover span, .ticks a.is-on span { opacity: 1; }
+@media (max-width: 1100px) { .ticks span { display: none; } }
+@media (max-width: 700px) { .ticks { display: none; } }

@@ -1,0 +1,19 @@
+/* 13 · SIMPLE, after acedesign.io/work/twin: a narrow centred intro, then the pictures stacked wide */
+.intro, .more, .sign { width: min(28rem, calc(100vw - var(--grid-margin) * 2)); margin-inline: auto; }
+.intro { padding: 8rem 0 7rem; }
+.intro .mark { width: 2.4rem; height: 2.4rem; border-radius: .55rem; }
+.intro h1 { margin: 1.6rem 0 1rem; font-size: 1.65rem; letter-spacing: -.03em; }
+.intro p { color: #4a4843; margin-bottom: 1.6rem; }
+.stack { width: min(68rem, calc(100vw - var(--grid-margin) * 2)); margin-inline: auto; display: grid; gap: 2rem; }
+.stack section { display: grid; gap: 2rem; }
+.stack .m.-tall { aspect-ratio: 16 / 10; background: var(--tile); }
+.stack .m.-tall img, .stack .m.-tall video { object-fit: contain; padding: 4% 0; }
+.more { padding-top: 9rem; text-align: center; }
+.more h2 { font-size: 1.65rem; letter-spacing: -.03em; margin-bottom: 2.5rem; }
+.card { display: grid; justify-items: start; text-align: left; }
+.card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; margin-bottom: 1rem; transition: transform .8s var(--ease); }
+.card:hover img { transform: scale(.98); }
+.card .nm { font: 400 1rem/1.1 var(--font-display); }
+.card .kd { margin-top: .3rem; color: var(--mute); font-size: .85rem; }
+.sign { padding-top: 7rem; display: grid; justify-items: start; gap: 1.2rem; }
+.sign p { color: #4a4843; }

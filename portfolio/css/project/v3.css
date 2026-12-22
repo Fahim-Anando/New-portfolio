@@ -1,0 +1,18 @@
+/* 3 · HEADLINE + FACTS, after kaplin.design / mjongbloet.com, on case.css's head: big title, tags, wide hero */
+.hero, .wide, .ch, #project > .next { margin-inline: var(--grid-margin); }
+.hero { padding: 6rem 0 4rem; }
+.who { display: flex; align-items: center; gap: .6rem; font: 400 1rem/1 var(--font-display); }
+.hero h1 { margin-top: clamp(3rem, 8vw, 7rem); max-width: 15em; font-size: clamp(2.1rem, 4.7vw, 5.2rem); line-height: 1.08; letter-spacing: -.035em; }
+.intro { margin-top: 1.5rem; max-width: 30rem; color: #4a4843; }
+.hero .facts-row { margin-top: 3rem; max-width: 52rem; }
+.ch { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--grid-gutter); padding-top: 7rem; }
+.ch .txt { grid-column: 1 / span 12; display: grid; grid-template-columns: subgrid; margin-bottom: 2rem; }
+.ch .txt h2 { grid-column: 1 / span 5; font-size: 2.05rem; line-height: 1.1; letter-spacing: -.03em; }
+.ch .txt > div { grid-column: 7 / span 5; }
+.ch .txt p { color: #4a4843; margin-bottom: .8rem; }
+.ch .ms { grid-column: 1 / -1; display: grid; gap: var(--grid-gutter); }
+.ch .ms.-two { grid-template-columns: 1fr 1.6fr; align-items: start; }
+.ch .m.-tall { aspect-ratio: 3 / 4; }
+.ch .m.-tall img, .ch .m.-tall video { object-fit: contain; }
+#project > .next { margin-top: 8rem; }
+@media (max-width: 860px) { .ch .txt h2, .ch .txt > div { grid-column: 1 / -1; } .ch .txt h2 { margin-bottom: 1rem; } .ch .ms.-two { grid-template-columns: 1fr; } }

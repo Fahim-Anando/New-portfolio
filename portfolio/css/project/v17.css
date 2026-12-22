@@ -1,0 +1,23 @@
+@import url('index.css?v=6');
+/* 17 · INDEX D: every project as tabs at the top; a split header with the facts at the right; an index at the end */
+.strip { display: flex; gap: .4rem; margin: .4rem var(--grid-margin) 0; overflow-x: auto; scrollbar-width: none; }
+.strip a { flex: none; display: flex; align-items: center; gap: .6rem; height: 2.4rem; padding: .25rem .8rem .25rem .25rem; border-radius: .3rem; background: var(--tile); font-size: .85rem; transition: background .3s, color .3s; }
+.strip a:hover { background: var(--c-stone); }
+.strip a[aria-current] { background: #151515; color: var(--c-beige); }
+.strip img { width: 1.9rem; height: 1.9rem; object-fit: cover; border-radius: .18rem; }
+#project > .rail { top: 11rem; }
+.col { width: min(48rem, calc(100vw - var(--grid-margin) * 2)); }
+.head { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; align-items: end; }
+.head .facts-top { padding-left: 1.4rem; border-left: 1px solid var(--line); }
+.windex { margin-top: 6rem; }
+.windex .kick { margin-bottom: 1rem; }
+.windex a { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: var(--grid-gutter); align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--line); }
+.windex a:last-child { border-bottom: 1px solid var(--line); }
+.windex .wn { font: 400 1.2rem/1 var(--font-display); }
+.windex .wt, .windex .wb { color: var(--mute); font-size: .85rem; }
+.windex .ar { transition: transform .4s var(--ease); }
+.windex a:hover .ar { transform: translateX(.3rem); }
+.windex img { position: absolute; right: 2.5rem; top: 50%; width: 9rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; opacity: 0; transform: translateY(-50%) scale(.9); transition: opacity .3s, transform .5s var(--ease); pointer-events: none; }
+.windex a:hover img { opacity: 1; transform: translateY(-50%); }
+@media (max-width: 760px) { .head { grid-template-columns: 1fr; } .head .facts-top { padding-left: 0; border-left: 0; } .windex a { grid-template-columns: 1fr auto; } .windex .wb, .windex img { display: none; } }
+@media (min-width: 1101px) { .col { margin-left: max(calc(var(--grid-margin) + 15rem), calc(50vw - 24rem)); } }

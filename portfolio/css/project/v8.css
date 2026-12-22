@@ -1,0 +1,28 @@
+/* 8 · STICKY SPLIT, after jedashford.com: the media stays pinned and changes with the step being read */
+.hero, .split, #project > .facts-row, #project > .next { margin-inline: var(--grid-margin); }
+.hero { padding: 5rem 0 6rem; }
+.hero h1 { font-size: clamp(2.4rem, 5.4vw, 5.8rem); line-height: 1; letter-spacing: -.04em; max-width: 13em; margin: 1.2rem 0 1.5rem; }
+.hero .s { color: #4a4843; max-width: 30rem; }
+.split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6vw; }
+.stage { position: sticky; top: 5.5rem; height: calc(100vh - 7rem); border-radius: 8px; background: var(--tile); overflow: hidden; }
+.slot { position: absolute; inset: 6%; display: grid; place-items: center; opacity: 0; transform: scale(.97); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+.slot.is-on { opacity: 1; transform: none; }
+.slot .m { width: 100%; max-height: 100%; opacity: 1; transform: none; background: none; }
+.slot .m.-tall { width: auto; height: 100%; }
+.slot .m video, .slot .m img { object-fit: contain; }
+.steps { padding: 15vh 0 30vh; }
+.steps li { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; }
+.steps .n { margin-bottom: 1.2rem; }
+.steps li.is-on .n { color: var(--ink); }
+.steps h2 { font-size: 2.05rem; line-height: 1.1; letter-spacing: -.03em; margin-bottom: 1rem; }
+.steps p:not(.n) { color: #4a4843; max-width: 28rem; margin-bottom: .8rem; }
+.steps .inline { display: none; }
+#project > .facts-row { padding: 2.5rem 0; border-top: 1px solid var(--line); }
+#project > .next { margin-top: 3rem; }
+@media (max-width: 860px) {
+  .split { grid-template-columns: 1fr; } .pin { display: none; }
+  .steps { padding: 0 0 2rem; } .steps li { min-height: 0; padding: 2.5rem 0; }
+  .steps .inline { display: block; margin-top: 1.2rem; }
+  .steps .inline .m.-tall { width: min(18rem, 80%); aspect-ratio: 9 / 16; }
+  .steps .inline .m.-tall video { object-fit: contain; }
+}

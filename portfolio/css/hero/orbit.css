@@ -1,0 +1,56 @@
+/* =========================================================
+   HERO CONCEPT "orbit" (?hero=orbit): rectangular project thumbnails
+   circle the heading (js/hero/orbit.js places them every frame).
+   ========================================================= */
+.hero-stage.hc-orbit { z-index: 1; --hc-orbit-d: 110px; }
+
+.hc-orbit-dot {
+  position: absolute; left: 0; top: 0;
+  width: calc(var(--hc-orbit-d) * 4 / 3); height: var(--hc-orbit-d); /* js/hero/orbit.js sets the real width (RATIO) */
+  padding: 0; border: 0; border-radius: var(--r); background: none; --r: 10px;
+  pointer-events: auto; cursor: pointer;
+  opacity: 0; will-change: transform, opacity;
+  transform-origin: 50% 50%;
+}
+.hc-orbit-dot:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.hc-orbit-in {
+  position: absolute; inset: 0; border-radius: var(--r); overflow: hidden;
+  background: none; /* no fill: a light one bled through the photo's edges as a thin frame on scroll */
+  box-shadow: 0 10px 30px -12px rgb(26 25 21 / .35);
+}
+.hc-orbit-in img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: opacity .8s var(--ease-in-out-power2, ease), transform 1s var(--ease-out-power2, ease);
+}
+.hc-orbit-in img.is-entering { opacity: 0; transform: scale(1.18); }
+.hc-orbit-dot:hover .hc-orbit-in img:last-child { transform: scale(1.08); }
+
+/* the project's name under the hovered tile */
+.hc-orbit-label {
+  position: absolute; left: 0; top: 0; z-index: 4;
+  display: flex; gap: .5em; align-items: baseline; white-space: nowrap;
+  padding: .5em .8em; border-radius: 99px;
+  background: #1a1915; color: #f4f3f0;
+  font-family: var(--font-body); font-size: 12px; line-height: 1;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease;
+}
+.hc-orbit-label b { font-weight: 500; }
+.hc-orbit-label span { opacity: .6; }
+.hc-orbit-label.is-on { opacity: 1; }
+
+html.hero-dark .hc-orbit-in { box-shadow: 0 10px 30px -12px rgb(0 0 0 / .6); }
+html.hero-dark .hc-orbit-label { background: #f4f3f0; color: #1a1915; }
+
+/* small screens: the ring is narrower than the heading, so the tiles pass behind the text */
+@media (max-width: 1023px) { .hero-stage.hc-orbit { z-index: -1; } }
+
+/* no white box: the work section neither grows from the heading's gap nor splits the heading;
+   it fades in once the tile has landed on its first photo (--p2 runs 40→190vh, see initHero) */
+html[data-hero="orbit"] .gallery > .sticky { transform: none; opacity: clamp(0, calc((var(--p2) - .94) / .055), 1); }
+html[data-hero="orbit"] .gallery > .sticky::after { display: none; }
+html[data-hero="orbit"] .hero .line > span { transform: none; }
+
+.hc-orbit-dot.is-extra { cursor: default; }
+/* the work photos the tile hands over to: no fill either, so their moving edges show no light frame */
+html[data-hero="orbit"] .gallery .g-item { background: none; }

@@ -33,8 +33,33 @@
         { t: 'A website', v: 'a website', re: /\b(web ?sites?|sites?|landing( page)?|home ?page|portfolio|blog|shop|store|web page)\b/i, reply: 'A website. Good.' },
         { t: 'An app', v: 'an app', re: /\b(apps?|mobile|ios|android|iphone)\b/i, reply: 'An app. Noted.' },
         { t: 'A design system', v: 'a design system', re: /\b(design ?systems?|component( library|s)|ui ?kit|tokens|style ?guide)\b/i, reply: 'A design system. A tidy kind of problem.' },
-        { t: 'Not sure yet', v: 'not sure yet', re: NOT_SURE, reply: 'That’s fine. Every story starts as a messy first draft.', next: 'help' },
+        { t: 'Not sure yet', v: 'not sure yet', re: NOT_SURE, reply: 'That’s fine. We’ll figure it out together.', next: 'help' },
       ],
+      // an app asks which phones, a design system asks where it lives; everything else goes straight to "where is it"
+      next: (a) => (a.making && a.making.v === 'an app' ? 'platform' : a.making && a.making.v === 'a design system' ? 'tools' : 'where'),
+    },
+    platform: {
+      ask: ['Is it for iOS, Android, or both?'],
+      key: 'platform',
+      hint: 'iOS, Android, both…',
+      chips: [
+        { t: 'iOS', v: 'iOS', re: /\b(ios|iphone|ipad|apple)\b/i },
+        { t: 'Android', v: 'Android', re: /\b(android|pixel|samsung|google play)\b/i },
+        { t: 'Both', v: 'iOS and Android', re: /\b(both|all|cross[- ]platform|flutter|react native|expo)\b/i, reply: 'Both. Then one design that feels at home on each.' },
+      ],
+      order: [2, 0, 1],
+      next: 'where',
+    },
+    tools: {
+      ask: ['Where does it live, or where should it?'],
+      key: 'tools',
+      hint: 'Figma, code, both…',
+      chips: [
+        { t: 'Figma', v: 'Figma', re: /\b(figma|sketch|penpot|design file)\b/i },
+        { t: 'In code', v: 'code', re: /\b(code|react|vue|svelte|tailwind|css|storybook|components?)\b/i },
+        { t: 'Both, kept in sync', v: 'Figma and code, kept in sync', re: /\b(both|sync\w*|tokens?)\b/i, reply: 'Both, kept in sync. My favourite kind.' },
+      ],
+      order: [2, 1, 0],
       next: 'where',
     },
     where: {
@@ -48,6 +73,37 @@
       ],
       order: [2, 1, 0], // live before draft before idea: "an early version, live with users" is live
       fallback: 'Noted, in your words. I’ll put it in the email as you wrote it.',
+      // live asks for the link, a draft asks for the file, an idea asks for it in one line
+      next: (a) => {
+        const v = a.stage && a.stage.v
+        return v === 'live, but it needs a rethink' ? 'link' : v === 'a messy first draft' ? 'draft' : v === 'just an idea' ? 'idea' : 'help'
+      },
+    },
+    link: {
+      ask: ['Can I see it? Paste the link.'],
+      key: 'link',
+      hint: 'yoursite.com',
+      chips: [{ t: 'It’s not public', v: '', reply: 'No problem. You can show me on a call.' }, { t: 'Later, in the email', v: '' }],
+      free: true,
+      url: true,
+      next: 'help',
+    },
+    draft: {
+      ask: ['Is there something I could look at? A Figma file, a prototype, a doc.'],
+      key: 'draftLink',
+      hint: 'A link, if there is one',
+      chips: [{ t: 'Not yet', v: '', reply: 'That’s fine. We’ll start from the conversation.' }, { t: 'I’ll attach it', v: '' }],
+      free: true,
+      url: true,
+      next: 'help',
+    },
+    idea: {
+      ask: ['Tell me the idea in one line.'],
+      key: 'idea',
+      hint: 'One sentence is plenty',
+      chips: [{ t: 'Better over email', v: '' }],
+      free: true,
+      reply: 'Good. That’s a clear place to start.',
       next: 'help',
     },
     help: {
@@ -56,10 +112,36 @@
       hint: 'Design, build, a second look…',
       chips: [
         { t: 'Design it', v: 'design', re: /\b(re-?design\w*|design\w*|ux|ui|interface|brand\w*|visual\w*|figma)\b/i },
-        { t: 'Design and build it', v: 'design and build', re: /\b(build\w*|code|coding|develop\w*|front-?end|implement\w*|react|webflow|end to end|end-to-end)\b/i, reply: 'Design and build. The part I enjoy most is where they meet.' },
+        { t: 'Design and build it', v: 'design and build', re: /\b(build\w*|code|coding|develop\w*|front-?end|implement\w*|react|webflow|end to end|end-to-end)\b/i, reply: 'Design and build. Then we put it live.' },
         { t: 'A second opinion', v: 'a second opinion', re: /\b(opinion|review\w*|audit\w*|feedback|critique|advice|look at|second look|second pair)\b/i, reply: 'A second look, then.' },
       ],
       order: [2, 1, 0],
+      // building asks about the stack; a second opinion has no deadline to ask about
+      next: (a) => (a.help && a.help.v === 'design and build' ? 'stack' : a.help && a.help.v === 'a second opinion' ? 'more' : 'when'),
+    },
+    stack: {
+      ask: ['Any stack in mind?'],
+      key: 'stack',
+      hint: 'React, Astro, Webflow…',
+      chips: [
+        { t: 'React / Next.js', v: 'React or Next.js', re: /\b(react|next(\.?js)?|remix|vite)\b/i },
+        { t: 'Astro', v: 'Astro', re: /\bastro\b/i },
+        { t: 'Webflow', v: 'Webflow', re: /\b(webflow|framer|wordpress|wp|shopify|no[- ]?code)\b/i },
+        { t: 'You pick', v: '', re: /\b(you (pick|choose|decide)|whatever|any|no preference|up to you|open)\b/i, reply: 'Then I’ll pick what fits it best.' },
+      ],
+      order: [3, 0, 1, 2],
+      next: 'when',
+    },
+    when: {
+      ask: ['When would you like to start?'],
+      key: 'when',
+      hint: 'Soon, in a month, no rush…',
+      chips: [
+        { t: 'As soon as we can', v: 'as soon as we can', re: /\b(asap|now|soon|urgent\w*|this week|right away|immediately|yesterday)\b/i },
+        { t: 'In a month or two', v: 'in a month or two', re: /\b(months?|weeks?|next quarter|q[1-4]|later this year|summer|spring|autumn|fall|winter)\b/i },
+        { t: 'Just exploring', v: '', re: /\b(explor\w*|no rush|whenever|someday|not sure|just looking|curious)\b/i, reply: 'No rush, then. Exploring is how good things start.' },
+      ],
+      order: [2, 0, 1],
       next: 'more',
     },
     more: {
@@ -77,9 +159,9 @@
 
     stage.innerHTML = `
       <div class="ct-side">
-        <p class="t-mono ct-kicker">Next chapter · Based in ${esc(ctx.city || 'Dhaka')}</p>
-        <h2 class="ct-title">Let's write the next chapter</h2>
-        <p class="ct-note">If it needs to be clear before it can be beautiful, that's my favorite kind of problem. Messy is a fine place to start.</p>
+        <p class="t-mono ct-kicker">Contact · Based in ${esc(ctx.city || 'Dhaka')}</p>
+        <h2 class="ct-title">Let's ship something real</h2>
+        <p class="ct-note">Bring the messy idea. I'll bring a live link.</p>
         <ul class="ct-links t-mono">
           <li><a href="${esc(resume)}" target="_blank" rel="noopener">Resume</a></li>
           ${socials.map((s) => `<li><a href="${esc(s.href)}">${esc(s.label)}</a></li>`).join('')}
@@ -106,7 +188,7 @@
           </form>
           <div class="ct-foot t-mono">
             <span class="ct-match" aria-live="polite"></span>
-            <button class="ct-skip sq-btn -sm t-mono" type="button"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">Skip, just give me the email</span><span class="sq -out" aria-hidden="true"><i></i></span></button>
+            <button class="ct-skip sq-btn -sm -line t-mono" type="button"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">Skip, just give me the email</span><span class="sq -out" aria-hidden="true"><i></i></span></button>
           </div>
         </div>
       </div>`
@@ -236,18 +318,24 @@
       let tag = ''
       if (raw != null) {
         const m = match(step, raw)
-        if (step.free && /^(no|nope|nah|none|nothing( else)?( for now)?|that['’]?s (it|all)|all good|i['’]?m good)[.!]*$/i.test(raw)) {
-          answers.more = { v: '' }
+        if (step.free && /^(no|nope|nah|none|not yet|nothing( else)?( for now)?|that['’]?s (it|all)|all good|i['’]?m good)[.!]*$/i.test(raw)) {
+          answers[step.key] = { v: '' }
+        } else if (step.free && step.url) {
+          // a link step: anything that looks like an address is kept as one, anything else as a note
+          const url = (raw.match(/(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/[^\s]*)?/i) || [])[0]
+          answers[step.key] = { v: url ? (/^https?:/i.test(url) ? url : `https://${url}`) : raw, raw, isUrl: !!url }
+          reply = url ? 'Thanks. I’ll have a look before we talk.' : 'Noted. That goes in the email as you wrote it.'
+          tag = url ? 'Read as: a link' : 'Kept in your words'
         } else if (step.free) {
-          answers.more = { v: raw, raw }
-          reply = 'Thanks. That goes in the email as you wrote it.'
+          answers[step.key] = { v: raw, raw }
+          reply = step.reply || 'Thanks. That goes in the email as you wrote it.'
         } else if (step.key === 'making' && m && m.redesign) {
           const v = m.chip ? `${m.chip.v} redesign` : 'a redesign'
           answers.making = { v, raw }
           answers.stage = { v: 'live, but it needs a rethink' }
           reply = 'A redesign, so it’s already out there. Then we start by reading what’s there.'
           tag = `Read as: ${v}`
-          next = 'help'
+          next = 'link'
         } else if (m && m.chip) {
           answers[step.key] = { v: m.chip.v, raw }
           reply = m.chip.reply || 'Got it.'
@@ -264,11 +352,11 @@
         }
         bubble('you', esc(raw), tag)
       } else {
-        if (step.free) answers.more = { v: '' }
-        else answers[step.key] = { v: chip.v }
+        answers[step.key] = { v: chip.v, chip: chip.t }
         reply = chip.reply
         bubble('you', esc(chip.t))
       }
+      if (typeof next === 'function') next = next(answers)
       setBusy(true)
       later(() => (reply ? say([reply], () => go(next)) : go(next)), 420)
     }
@@ -301,7 +389,7 @@
     const draft = () => {
       const a = answers
       const making = a.making && a.making.v && a.making.v !== 'not sure yet' ? a.making.v : ''
-      const subject = making ? `Next chapter: ${making}` : 'Hello from your portfolio'
+      const subject = making ? `Project idea: ${making}` : 'Hello from your portfolio'
       const words = (r) => r && r.raw && r.raw.split(/\s+/).length > 3 && !(r.v && r.raw.toLowerCase().includes(r.v)) ? ` In my words: “${r.raw}”` : ''
       const lines = ['Hi Fahim,', '']
       if (a.making) {
@@ -309,11 +397,19 @@
         else if (a.making.raw && !NOT_SURE.test(a.making.raw)) lines.push(`What we're making, in my words: “${a.making.raw}”`)
         else lines.push(`We're not sure yet what it is.`)
       }
+      if (a.platform) lines.push(a.platform.v ? `It's for ${a.platform.v}.` : `Platforms, in my words: “${a.platform.raw}”`)
+      if (a.tools) lines.push(a.tools.v ? `It lives in ${a.tools.v}.` : `Where it lives, in my words: “${a.tools.raw}”`)
       if (a.stage) lines.push(a.stage.v ? `Right now it's ${a.stage.v}.${words(a.stage)}` : `Where it is now, in my words: “${a.stage.raw}”`)
+      if (a.link && a.link.v) lines.push(a.link.isUrl ? `Here it is: ${a.link.v}` : `About the site: “${a.link.v}”`)
+      if (a.draftLink && a.draftLink.v) lines.push(a.draftLink.isUrl ? `The draft: ${a.draftLink.v}` : `About the draft: “${a.draftLink.v}”`)
+      else if (a.draftLink && a.draftLink.chip === 'I’ll attach it') lines.push(`I've attached the draft.`)
+      if (a.idea && a.idea.v) lines.push(`The idea in one line: “${a.idea.v}”`)
       if (a.help) {
         if (!a.help.v) lines.push(`What would help, in my words: “${a.help.raw}”`)
         else lines.push((a.help.v === 'a second opinion' ? `I'd like a second opinion.` : `I'd like help with ${a.help.v}.`) + words(a.help))
       }
+      if (a.stack) lines.push(a.stack.v ? `Stack: ${a.stack.v}.` : a.stack.raw ? `Stack, in my words: “${a.stack.raw}”` : `Stack: whatever fits best.`)
+      if (a.when) lines.push(a.when.v ? `I'd like to start ${a.when.v}.` : a.when.raw ? `Timing, in my words: “${a.when.raw}”` : `No rush, I'm exploring.`)
       if (lines.length > 2) lines.push('')
       if (a.more && a.more.v) lines.push(a.more.v, '')
       else lines.push('A little more about it:', '', '')

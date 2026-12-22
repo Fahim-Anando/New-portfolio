@@ -104,9 +104,10 @@
     // the hero heading types in, soft then crisp, like the process headings (replaces the word lift)
     const heroTitle = $('.hero .title')
     heroTitle.classList.add('is-typed')
-    typeOn(heroTitle, { speed: 0.05 }).play({ delay: 0.6 })
+    // hero:typed tells a hero concept the heading has finished typing (orbit waits for it)
+    typeOn(heroTitle, { speed: 0.05 }).play({ delay: 0.6, onDone: () => { hero.dataset.typed = '1'; hero.dispatchEvent(new Event('hero:typed')) } })
 
-    if (heroConcept) {
+    if (heroConcept && !document.documentElement.classList.contains('no-dots')) {
       const stage = h('div', `hero-stage hc-${document.documentElement.dataset.hero}`)
       heroConcept.keepTiles ? mediasEl.before(stage) : mediasEl.replaceWith(stage)
       const dark = document.documentElement.classList.contains('hero-dark')
@@ -135,13 +136,13 @@
     gsap.to('.hero .fade-out > span', { opacity: 0, scrollTrigger: st('top top', at(25)) })
     gsap.to(hero, { '--p1': 1, ease: 'none', scrollTrigger: st('top top', at(35)) })
     // the line is centred as a whole, so the space between "Art" and "connects." sits off-centre;
-    // --gx is how far to slide both words so that space is where the white box grows (layout sizes, not transforms)
+    // --gx is how far that space is from the centre: the white box (the gallery) starts there and drifts to the centre as it grows
     const setGap = () => {
       const [a, b] = document.querySelectorAll('.hero .word.line')
       if (!a || !b || !a.offsetWidth) return
       const lineMid = (a.offsetLeft + b.offsetLeft + b.offsetWidth) / 2
       const gapMid = (a.offsetLeft + a.offsetWidth + b.offsetLeft) / 2
-      hero.style.setProperty('--gx', `${Math.round(lineMid - gapMid)}px`)
+      document.documentElement.style.setProperty('--gx', `${Math.round(lineMid - gapMid)}px`)
     }
     setGap()
     if (document.fonts) document.fonts.ready.then(setGap)
@@ -176,6 +177,9 @@
   const gRoll = $('.js-g-roll')
   const pad = (n) => String(n).padStart(2, '0')
   gallery.style.setProperty('--n', G.length)
+  // a space before the heading's first line break, so "Work that went" reads right where very short phones drop that break (css)
+  const gBr = $('.g-header .t-h2 br', gallery)
+  if (gBr) gBr.before(' ')
   $('.js-g-total').textContent = `/ ${pad(G.length)}`
   gRoll.innerHTML = G.map((_, i) => `<span>${i + 1}</span>`).join('')
   const gItems = G.map((g, i) => {
@@ -193,29 +197,39 @@
     return el
   })
   const copyHTML = (g, i) =>
-    `<div class="g-line"><p class="t-mono">Chapter ${pad(i + 1)} · ${g.tag}</p></div>` +
+    `<div class="g-line"><p class="t-mono">${pad(i + 1)} · ${g.tag}</p></div>` +
     `<div class="g-line"><p class="t-h2">${g.title}</p></div>` +
     `<div class="g-line"><p class="by">${g.by}</p></div>` +
-    `<div class="g-line"><a class="sq-btn t-mono -sm g-view" href="#case/${g.slug}"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">Read the chapter</span><span class="sq -out" aria-hidden="true"><i></i></span></a></div>`
+    `<div class="g-line"><a class="sq-btn t-mono -sm g-view" href="#case/${g.slug}"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">View project</span><span class="sq -out" aria-hidden="true"><i></i></span></a></div>`
   let gCur = -1
+  // desktop measurements from gAlign: the left column's right edge (heading / number), and where the heading ends
+  let gGeo = null
 
   // where a photo sits relative to the current one (d = its index minus the current index)
   function gSlot(d) {
     const desk = isDesktop()
     if (desk) {
-      if (d === 0) return { x: -vw(8), y: 0, scale: 1, autoAlpha: 1, zIndex: 3 }
-      // the previous photo's top sits on the heading line, the next one's bottom on the number line (see gAlign)
       const gh = parseFloat(gStage.parentElement.style.getPropertyValue('--g-h')) || vh(64)
-      if (d === -1) return { x: -vw(30), y: -gh * 0.4, scale: 0.2, autoAlpha: 1, zIndex: 2 }
-      if (d === 1) return { x: vw(34), y: gh * 0.4, scale: 0.2, autoAlpha: 1, zIndex: 2 }
+      // the photo sits a little left of centre, but never over the heading or the number (gAlign measures them)
+      if (d === 0) return { x: gGeo ? gGeo.x0 : -vw(8), y: 0, scale: 1, autoAlpha: 1, zIndex: 3 }
+      // the previous photo waits small in the left column, under the heading; the next one's bottom sits on the number line
+      if (d === -1) return gGeo
+        ? { x: gGeo.prevX, y: gGeo.prevY, scale: 0.2, autoAlpha: 1, zIndex: 2 }
+        : { x: -vw(30), y: -gh * 0.4, scale: 0.2, autoAlpha: 1, zIndex: 2 }
+      if (d === 1) return gGeo && gGeo.nextX != null
+        ? { x: gGeo.nextX, y: gGeo.nextY, scale: 0.2, autoAlpha: 1, zIndex: 2 }
+        : { x: vw(34), y: gh * 0.4, scale: 0.2, autoAlpha: 1, zIndex: 2 }
       return d < 0 ? { x: -vw(52), y: -vh(56), scale: 0.12, autoAlpha: 0, zIndex: 1 } : { x: vw(54), y: vh(56), scale: 0.12, autoAlpha: 0, zIndex: 1 }
     }
     // phone: the queue stacks, copy sits under the photo, the previous one leaves up-left
-    if (d === 0) return { x: 0, y: -vh(4), scale: 1, autoAlpha: 1, zIndex: 3 }
-    if (d === 1) return { x: vw(30), y: vh(38), scale: 0.3, autoAlpha: 1, zIndex: 2 }
+    if (d === 0) return { x: 0, y: gGeo ? gGeo.y0 : -vh(4), scale: 1, autoAlpha: 1, zIndex: 3 }
+    if (d === 1) return gGeo && gGeo.nextX != null
+      ? { x: gGeo.nextX, y: gGeo.nextY, scale: 0.3, autoAlpha: 1, zIndex: 2 }
+      : { x: vw(30), y: vh(38), scale: 0.3, autoAlpha: 1, zIndex: 2 }
     return d < 0 ? { x: -vw(40), y: -vh(50), scale: 0.2, autoAlpha: 0, zIndex: 1 } : { x: vw(55), y: vh(60), scale: 0.15, autoAlpha: 0, zIndex: 1 }
   }
 
+  let gLastSwap = -1e4
   function gGo(i, instant = false) {
     if (i === gCur) return
     const dir = i > gCur ? 1 : -1
@@ -225,28 +239,33 @@
       const t = { ...gSlot(k - i), xPercent: -50, yPercent: -50 }
       instant ? gsap.set(el, t) : gsap.to(el, { ...t, duration: 1.1, ease: 'expo.inOut', overwrite: 'auto' })
     })
+    // a second switch while the last one is still moving (fast scroll) skips the masks and snaps,
+    // so two titles never show at once
+    const now = performance.now()
+    const busy = now - gLastSwap < 900
+    gLastSwap = now
     // the step number rolls instead of fading
-    gsap.to(gRoll, { yPercent: (-100 / G.length) * i, duration: instant ? 0 : 0.9, ease: 'expo.inOut', overwrite: 'auto' })
-    // copy swaps through masks. Every set already in the box (including ones still
-    // mid-animation from a fast scroll) is lifted out of flow, masked out and removed,
-    // so no stale lines are ever left behind.
+    gsap.to(gRoll, { yPercent: (-100 / G.length) * i, duration: instant ? 0 : busy ? 0.3 : 0.8, ease: busy ? 'power2.out' : 'expo.inOut', overwrite: true })
     const oldSets = $$('.g-set', gCopy)
     const next = h('div', 'g-set', copyHTML(G[i], i))
-    if (instant || !oldSets.length) {
-      gCopy.innerHTML = ''
+    gsap.killTweensOf($$('.g-set, .g-line > *', gCopy))
+    if (instant || busy || !oldSets.length) {
+      oldSets.forEach((s) => s.remove())
       gCopy.appendChild(next)
+      if (!instant && oldSets.length) gsap.fromTo(next, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'power1.out' })
       return
     }
+    // one clean hand-over: the old lines leave through their masks, then the new ones rise in (no overlap)
     const old = $$('.g-line > *', gCopy)
-    gsap.killTweensOf(old)
     oldSets.forEach((s) => gsap.set(s, { position: 'absolute', top: 0, left: 0, width: '100%', pointerEvents: 'none' }))
     gsap.to(old, {
-      yPercent: -110 * dir, duration: 0.45, ease: 'power2.in', stagger: 0.05, overwrite: true,
+      yPercent: -110 * dir, duration: 0.3, ease: 'power2.in', stagger: 0.03,
       onComplete: () => oldSets.forEach((s) => s.remove()),
     })
+    gsap.set(next, { autoAlpha: 1 })
     gCopy.appendChild(next)
     gsap.fromTo($$('.g-line > *', next), { yPercent: 110 * dir }, {
-      yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06, delay: 0.35,
+      yPercent: 0, duration: 0.6, ease: 'expo.out', stagger: 0.05, delay: 0.36,
     })
   }
 
@@ -254,6 +273,10 @@
   const G_LEAD = 0.45 // the first project hands over after ~half a step, not a full one
   const gStepY = (i) => gST.start + ((i + 0.55 - G_LEAD) / G.length) * (gST.end - gST.start)
   const gScrollTo = (i) => gST && lenis.scrollTo(gStepY(i), { duration: 1.2 })
+  // ?hero=orbit: a hero circle scrolls down to its project in the work section
+  // ?hero=orbit: where a project's photo sits in the work section (the hero tile grows into it)
+  window.__workRect = (i) => gItems[i] && gItems[i].getBoundingClientRect()
+  window.__goWork = (i) => gST && lenis.scrollTo(gStepY(i), { duration: 2.2, easing: (t) => 1 - Math.pow(1 - t, 4) })
   gCopy.addEventListener('click', (e) => {
     if (!e.target.closest('.g-view')) return
     e.preventDefault()
@@ -270,14 +293,88 @@
     return { top: base - m.actualBoundingBoxAscent, base } // from the top of the element's first line
   }
   const sticky = $('.sticky', gallery)
+  // the tallest the copy gets (any project) at its current width; the live copy may be empty or mid-swap
+  const gCopyH = () => {
+    const probe = h('div', '', G.map((g, i) => `<div class="g-set">${copyHTML(g, i)}</div>`).join(''))
+    probe.style.cssText = 'position:absolute;left:0;top:0;width:100%;visibility:hidden;pointer-events:none'
+    gCopy.appendChild(probe)
+    const hgt = Math.max(...[...probe.children].map((s) => s.offsetHeight))
+    probe.remove()
+    return hgt
+  }
   function gAlign() {
-    if (!isDesktop()) return sticky.style.removeProperty('--g-top'), sticky.style.removeProperty('--g-h')
+    ;['--g-cx', '--g-cy', '--gw', '--g-cw'].forEach((v) => sticky.style.removeProperty(v))
+    if (!isDesktop()) {
+      ;['--g-top', '--g-h', '--g-x'].forEach((v) => sticky.style.removeProperty(v))
+      // phone / tablet: the photo sits under the heading, never over it (the text under it follows via --g-y)
+      const h2 = $('.g-header .t-h2', gallery)
+      let hb = 0
+      for (let e = h2; e && e !== sticky; e = e.offsetParent) hb += e.offsetTop
+      hb += h2.offsetHeight
+      const count = $('.g-count', gallery), gm = count.offsetLeft, W = sticky.clientWidth, H = sticky.clientHeight
+      let gw = $('.g-item', gallery).offsetWidth
+      const gw0 = gw
+      // short screens: if the copy would run into the number, the photo shrinks until heading, photo, copy and number all fit;
+      // the copy keeps its width (up to the next photo), so it doesn't wrap onto more lines
+      if (W / 2 - gw / 2 < gm + count.offsetWidth + 16) {
+        for (let pass = 0; pass < 3; pass++) {
+          const room = count.offsetTop - 16 - gCopyH() - 16
+          const fit = Math.floor(Math.min((room - hb - 16) / 1.25, (room - H / 2 + vh(4)) / 0.625))
+          if (fit >= gw) break
+          gw = Math.max(120, fit)
+          sticky.style.setProperty('--gw', `${gw}px`)
+          sticky.style.setProperty('--g-cw', `${Math.floor(Math.min(gw0, W / 2 + gw / 2 - gm - gw * 0.3 - 16))}px`)
+        }
+      }
+      const y0 = Math.max(-vh(4), hb + 16 + gw * 0.625 - H / 2)
+      sticky.style.setProperty('--g-y', `${Math.round(y0)}px`)
+      // the next photo waits small in the bottom-right corner, on the number's baseline, clear of the text column
+      const nw = gw * 0.3, nh = gw * 1.25 * 0.3
+      gGeo = { y0, nextX: W / 2 - gm - nw / 2, nextY: H / 2 - (H - count.offsetTop - count.offsetHeight) - nh / 2 }
+      return
+    }
+    sticky.style.removeProperty('--g-y')
     const h2 = $('.g-header .t-h2', gallery), num = $('.g-num', gallery)
     const off = (el) => { let y = 0; for (let e = el; e && e !== sticky; e = e.offsetParent) y += e.offsetTop; return y }
     const top = off(h2) + glyphs(h2, 'C').top
     const bottom = off(num) + glyphs(num, '0').base
+    // the left column: how far the heading's words and the "02 / 05" reach (offsets, so the grow-in scale can't skew them)
+    const offX = (el) => { let x = 0; for (let e = el; e && e !== sticky; e = e.offsetParent) x += e.offsetLeft; return x }
+    const r = document.createRange()
+    r.selectNodeContents(h2)
+    const k = h2.offsetWidth / (h2.getBoundingClientRect().width || 1)
+    const textW = Math.max(...[...r.getClientRects()].map((q) => q.width)) * k
+    const count = $('.g-count', gallery)
+    const W = sticky.clientWidth, gap = Math.max(24, W * 0.02)
+    const colR = Math.max(offX(h2) + textW, offX(count) + count.offsetWidth)
+    // tall screens (a portrait iPad Pro): the photo would outgrow the width, so cap it to what fits
+    // between the left column and the copy (15rem + 1.5rem) inside the right margin
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const room = W - offX(count) - 16.5 * rem - gap - colR
+    let gh = Math.min(bottom - top, room / 0.8)
+    // centred on the page when it fits between the left column and the copy (15rem + 1.5rem) on the right;
+    // otherwise it moves just right of the left column
+    const half = Math.min(W / 2 - colR - gap, W / 2 - offX(count) - 16.5 * rem)
+    let x0 = gh * 0.4 <= half ? 0 : colR + gap + gh * 0.4 - W / 2
+    // portrait (iPad Pro): that cap leaves the lower half empty, so the copy moves under the photo
+    // and the photo takes the whole width right of the column; the next photo waits bottom-right on the number line
+    const gm = offX(count), span = W - gm - colR - gap
+    const tall = Math.floor(Math.min(span / 0.8, bottom - top - gCopyH() - 16))
+    const stack = tall > gh * 1.2
+    if (stack) {
+      gh = tall
+      x0 = colR + gap + (span - gh * 0.8) / 2 + gh * 0.4 - W / 2
+      sticky.style.setProperty('--g-cx', `${Math.round(W / 2 + x0 - gh * 0.4)}px`)
+      sticky.style.setProperty('--g-cy', `${Math.round(top + gh + 16)}px`)
+    }
     sticky.style.setProperty('--g-top', `${Math.round(top)}px`)
-    sticky.style.setProperty('--g-h', `${Math.round(bottom - top)}px`)
+    sticky.style.setProperty('--g-h', `${Math.round(gh)}px`)
+    sticky.style.setProperty('--g-x', `${Math.round(x0)}px`)
+    // previous photo: 0.2 of the cover, its left edge on the margin, just under the heading
+    const pw = gh * 0.8 * 0.2, ph = gh * 0.2
+    const h2B = off(h2) + h2.offsetHeight
+    gGeo = { x0, prevX: offX(h2) + pw / 2 - W / 2, prevY: h2B + gap + ph / 2 - (top + gh / 2) }
+    if (stack) Object.assign(gGeo, { nextX: W / 2 - gm - pw / 2, nextY: bottom - ph / 2 - (top + gh / 2) })
   }
   gAlign()
   if (document.fonts) document.fonts.ready.then(() => { gAlign(); gCur > -1 && ScrollTrigger.refresh() })
@@ -326,7 +423,7 @@
       <aside class="case-side">
         <h1 class="case-title">${words(g.title)}</h1>
         <div class="case-meta t-mono">
-          <div><p>Chapter ${pad(i + 1)}</p><p>${g.tag}</p></div>
+          <div><p>${pad(i + 1)}</p><p>${g.tag}</p></div>
           <div><p>${g.by}</p></div>
         </div>
       </aside>
@@ -336,7 +433,7 @@
         <div class="case-figs">
           ${g.figs.map((f, k) => `<figure><div class="case-fig${k === g.figs.length - 1 ? ' -wide' : ''}"><img src="${f}" alt="" loading="lazy"></div></figure>`).join('')}
         </div>
-        <button class="case-next js-case-next" type="button"><span class="t-mono">Next chapter · ${pad(((i + 1) % G.length) + 1)}</span><p class="case-next-title">${next.title}</p></button>
+        <button class="case-next js-case-next" type="button"><span class="t-mono">Next project · ${pad(((i + 1) % G.length) + 1)}</span><p class="case-next-title">${next.title}</p></button>
       </article>`
     $('.js-case-next', caseContent).addEventListener('click', () => nextCase())
     $('.js-case-icon').src = g.thumb
@@ -371,6 +468,7 @@
   })
 
   function openCase(i, { instant = false } = {}) {
+    if (G[i] && G[i].page) { location.href = G[i].page; return } // projects with their own case page
     if (caseBusy || caseEl.classList.contains('is-open')) return
     caseBusy = true
     lenis.stop()
@@ -618,7 +716,7 @@
   const wlBlock = $('.js-wl-block')
   const wlTitle = $('.js-wl-title')
   const wlBtn = $('.js-wl-btn')
-  if (wlTitle) "Let's write the next chapter".split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
+  if (wlTitle) "Let's ship something real".split(' ').forEach((w, i) => wlTitle.appendChild(h('span', 'word', `<span>${w}</span>`)))
   const canvas = $('.js-wl-canvas') || document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   const grid = {}
@@ -760,6 +858,14 @@
       e.preventDefault()
       lenis.scrollTo(to[a.dataset.go](), { duration: 1.6 })
     }))
+    // coming back from a project page (…/#work): land on that section, not the top
+    // (…/#work/<slug> lands on that very project in the work section)
+    const [landOn, slug] = location.hash.slice(1).split('/')
+    if (to[landOn] && landOn !== 'hero') {
+      const gi = slug ? G.findIndex((g) => g.slug === slug) : -1
+      // run by boot, after its own jump to the top
+      landFromHash = () => { ScrollTrigger.refresh(); lenis.scrollTo(gi >= 0 && gST ? gStepY(gi) : to[landOn](), { immediate: true, force: true }) }
+    }
 
     // the section you are in keeps the pill
     const mark = (key) => () => { current = links.find((l) => l.dataset.go === key) || null; lightUp(current) }
@@ -788,10 +894,12 @@
     addEventListener('scroll', queueTone, { passive: true }); addEventListener('resize', queueTone); addEventListener('nav:tone', queueTone); tone()
 
     // the nav steps aside once the footer opens (a case study already sits above it)
-    ScrollTrigger.create({ trigger: '#main', start: 'bottom-=250 bottom', onToggle: (st) => nav.classList.toggle('is-away', st.isActive) })
+    if (!contactConcept) ScrollTrigger.create({ trigger: '#main', start: 'bottom-=250 bottom', onToggle: (st) => nav.classList.toggle('is-away', st.isActive) })
   }
 
   function initFooter() {
+    // the chat contact is the end of the page: no footer opening over it
+    if (contactConcept) return
     const main = $('#main')
     gsap.timeline({
       scrollTrigger: { trigger: main, start: () => `bottom-=${innerHeight} bottom`, end: 'bottom-=200 bottom', scrub: true, invalidateOnRefresh: true },
@@ -840,19 +948,20 @@
      the big word's letters and floats a photo over the grey words.
      ========================================================= */
   const PARTS = [
-    { name: 'Brief &amp; exploration', lines: ['First I <em>listen.</em>', 'Then I write [] the brief', 'and <em>sketch it wide.</em>'],
-      word: 'Explore', tiles: ['Interviews', 'Brief', 'Research', 'Moodboards', 'Sketches', 'User flows', 'Direction'] },
-    { name: 'Design &amp; front end', lines: ['The sketches turn into', '<em>real screens,</em> then []', '<em>real code.</em>'],
-      word: 'Build', tiles: ['UX/UI', 'Design system', 'Tokens', 'Prototypes', 'Astro', 'React', 'Tailwind'] },
-    { name: 'Test &amp; ship', lines: ['I watch <em>real people</em> use it,', 'fix [] where they trip,', 'then <em>ship it.</em>'],
-      word: 'Ship', tiles: ['Usability tests', 'QA', 'Accessibility', 'Performance', 'Launch', 'Handoff', 'Iterate'] },
+    { name: 'Synthetic users', lines: ['Before a single screen,', 'I design the [] <em>people it’s for</em>', 'and <em>ask them what breaks.</em>'],
+      word: 'Meet', tiles: ['Synthetic users', 'AI interviews', 'Pain points', 'User goals', 'Edge cases', 'Flows', 'Brief'] },
+    { name: 'Design &amp; build', lines: ['Then I design and build fast,', 'with AI [] <em>as one of my tools,</em>', 'so ideas get <em>tried, not pitched.</em>'],
+      word: 'Make', tiles: ['Claude Code', 'Figma', 'Design system', 'Tokens', 'Astro', 'React', 'Tailwind'] },
+    { name: 'Live front end', lines: ['The front end <em>goes live,</em>', '[] tested on every screen,', '<em>and I keep improving it.</em>'],
+      word: 'Ship', tiles: ['Production code', 'Responsive', 'Accessibility', 'Performance', 'SEO', 'Deploy', 'Live'] },
   ]
   // brand colours: beige, then the brand blue, then the brand dark
   const P_BG = ['#f4f3f0', '#1f6ef1', '#151515']
   const P_BOX = ['#ffffff', '#ffffff', '#ffffff']
   // tile + landing cell positions in a 24-cell grid (8×3 desktop, 4×6 phone), one pattern per part
   const P_LAYOUT = {
-    desk: [{ tiles: [3, 7, 9, 14, 16, 18, 23], land: 21 }, { tiles: [1, 4, 6, 8, 15, 17, 20], land: 2 }, { tiles: [0, 2, 7, 9, 17, 19, 22], land: 5 }],
+    // desktop is 8 × 4 (32 cells); tiles stay clear of the middle (cells 10–13, 18–21) where the big word sits
+    desk: [{ tiles: [3, 7, 9, 14, 24, 26, 31], land: 29 }, { tiles: [1, 4, 6, 8, 15, 25, 28], land: 2 }, { tiles: [0, 2, 7, 9, 16, 23, 27], land: 5 }],
     mob: [{ tiles: [0, 3, 5, 6, 17, 18, 23], land: 20 }, { tiles: [1, 2, 4, 7, 16, 19, 22], land: 21 }, { tiles: [2, 4, 7, 17, 18, 20, 23], land: 1 }],
   }
 
@@ -901,7 +1010,7 @@
           .replace('[]', '<span class="p-slot"></span>')
           .replace(/<em>/g, () => `<span class="p-em" data-pic="${(em += 5)}">`)
           .replace(/<\/em>/g, '</span>')}</span>`).join(' ')
-        const cells = Array.from({ length: 24 }, (_, c) => {
+        const cells = Array.from({ length: mm.conditions.desk ? 32 : 24 }, (_, c) => {
           const t = L.tiles.indexOf(c)
           return t > -1 ? `<div class="p-cell -tile"><span class="t-mono">${p.tiles[t]}</span></div>` : `<div class="p-cell${c === L.land ? ' -land' : ''}"></div>`
         }).join('')
@@ -945,13 +1054,13 @@
         { x: () => at(fromEl(), fromN).x, y: () => at(fromEl(), fromN).y, width: () => at(fromEl(), fromN).width, height: () => at(fromEl(), fromN).height },
         { x: () => at(toEl(), toN).x, y: () => at(toEl(), toN).y, width: () => at(toEl(), toN).width, height: () => at(toEl(), toN).height, duration: 1, ease: 'power2.inOut', immediateRender: false },
       ]
-      // the box turns a quarter while it flies; the icons turn the other way so they always read upright
-      // (a square looks the same at 90° and 0°, so the reset at the end is invisible)
+      // the box turns half a turn while it flies; the icons turn the other way so they always read upright
+      // (the cells are rectangles now: any rectangle looks the same at 180° and 0°, so the reset at the end is invisible)
       const spin = (tl, t) => tl
-        .to(box, { rotation: 45, duration: 0.5, ease: 'power2.in' }, t)
-        .to(icons, { rotation: -45, duration: 0.5, ease: 'power2.in' }, t)
-        .to(box, { rotation: 90, duration: 0.5, ease: 'power2.out' }, t + 0.5)
-        .to(icons, { rotation: -90, duration: 0.5, ease: 'power2.out' }, t + 0.5)
+        .to(box, { rotation: 90, duration: 0.5, ease: 'power2.in' }, t)
+        .to(icons, { rotation: -90, duration: 0.5, ease: 'power2.in' }, t)
+        .to(box, { rotation: 180, duration: 0.5, ease: 'power2.out' }, t + 0.5)
+        .to(icons, { rotation: -180, duration: 0.5, ease: 'power2.out' }, t + 0.5)
         .set(box, { rotation: 0 }, t + 1)
         .set(icons, { rotation: 0 }, t + 1)
 
@@ -961,7 +1070,12 @@
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+        scrollTrigger: {
+          trigger: section, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
+          // stop scrolling halfway through a switch and it glides on to the nearest resting point,
+          // so the box is never left half-landed and half-turned
+          snap: { snapTo: 'labels', duration: { min: 0.25, max: 0.7 }, delay: 0.15, ease: 'power2.inOut', inertia: false },
+        },
       })
       const launch = $('.launch.desktop')
       const isDark = () => { const m = String(gsap.getProperty(sticky, 'backgroundColor')).match(/\d+/g); return m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 140 }
@@ -970,6 +1084,7 @@
         // the fixed "now reading" label turns white while the track sits on the blue or dark part
         if (launch) launch.classList.toggle('is-white', !!(tl.scrollTrigger && tl.scrollTrigger.isActive) && isDark())
       })
+      tl.addLabel('start', 0)
       tl.fromTo(track, { x: 0 }, { x: 0, duration: 0.6 }, 0)
       const hold = fly(() => slot(0), 0, () => slot(0), 0)
       tl.fromTo(box, hold[0], { ...hold[1], duration: 0.6, ease: 'none', immediateRender: true }, 0)
@@ -985,6 +1100,7 @@
         tl.fromTo($$('.p-cell', T), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, stagger: { each: 0.012, from: 'random' } }, t + 0.45)
         tl.fromTo($$('.p-cell.-tile .t-mono', T), { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.3, stagger: 0.03, ease: 'power2.out' }, t + 0.7)
         tl.fromTo($$('.p-title .mask span', T), { yPercent: 110 }, { yPercent: 0, duration: 0.45, stagger: 0.04, ease: 'power3.out' }, t + 0.55)
+        tl.addLabel(`board${i}`, t + 1.35)
         t += 1.7
         if (i === PARTS.length - 1) return
         const S2 = panels[i * 2 + 2]
@@ -996,9 +1112,11 @@
         tl.to(box, { backgroundColor: P_BOX[i + 1], duration: 1 }, t)
         tl.to(icons[i], { autoAlpha: 0, duration: 0.15 }, t + 0.4)
         tl.to(icons[i + 1], { autoAlpha: 1, duration: 0.15 }, t + 0.55)
+        tl.addLabel(`say${i + 1}`, t + 1.3)
         t += 1.6
       })
       tl.to({}, { duration: 0.8 }, t)
+      tl.addLabel('end', t + 0.8)
       track.style.width = `${panels.length * 100}vw`
       return () => { typeST.kill(); typers.forEach((x) => x.reset()) }
     })
@@ -1085,7 +1203,7 @@
     const size = { w: 0, h: 0 }
     let target = null // element the dot is stuck to
     let mode = 'free' // free | stick | hide | off | view
-    const VIEW = 104 // the "View" button size
+    const VIEW = 116 // the "View" button size
     let shown = false
 
     const pick = (node) => {
@@ -1159,12 +1277,12 @@
           to: null = still there (shows "Now") · [brackets] turn grey · logo: a file path, or '' for initials
      ========================================================= */
   const EXP = [
-    { from: 2024, to: null, role: 'Product Designer', company: 'Startise', mark: 'ST', logo: '',
-      line: 'Designing for people who run sites and stores, on xCloud and StoreSEO, [and building some of it myself.]' },
-    { from: 2023, to: 2024, role: 'Product Designer', company: 'InNeed Intelligent Cloud', mark: 'IN', logo: '',
+    { from: 2024, to: null, role: 'Product Designer', company: 'Startise', mark: 'ST', logo: 'assets/logos/startise.svg',
+      line: 'Designing for people who run sites and stores, on xCloud and StoreSEO, [and shipping some of it live.]' },
+    { from: 2023, to: 2024, role: 'Product Designer', company: 'InNeed Intelligent Cloud', mark: 'IN', logo: 'assets/logos/inneed.png',
       line: 'Designed the whole HomeGrown web app for UNC-Chapel Hill, [for families of young children with Down syndrome.]' },
-    { from: 2022, to: 2023, role: 'Web Designer', company: 'Freelance', mark: 'F', logo: '',
-      line: 'Sites and product UI for 10+ clients, [from the first layout to the live site.]' },
+    { from: 2022, to: 2023, role: 'Web Designer', company: 'Freelance', logo: false,
+      line: 'Sites for 10+ clients, [designed, built and put live.]' },
   ]
 
   function initExperience() {
@@ -1176,7 +1294,7 @@
     const pad = (n) => String(n).padStart(2, '0')
     const until = (e) => e.to ?? 'Now'
     const initials = (e) => e.mark || e.company.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
-    const logo = (e) => `<span class="xp-logo">${e.logo ? `<img src="${e.logo}" alt="">` : initials(e)}</span>`
+    const logo = (e) => e.logo === false ? '' : `<span class="xp-logo">${e.logo ? `<img src="${e.logo}" alt="">` : initials(e)}</span>`
     const roll = (el, val, dir = 1) => {
       const old = el.lastElementChild
       if (old && old.innerHTML === String(val)) return
@@ -1186,20 +1304,35 @@
       gsap.to(old, { yPercent: -100 * dir, duration: 0.8, ease: 'expo.out', onComplete: () => old.remove() })
     }
 
-    // the cell grid (as in the process section): whole square cells, lit under the pointer
+    // the cell grid (as in the process section): whole square cells, lit under the pointer.
+    // Desktop: built out from the centre, with the cell size picked so grid lines fall on the page margin
+    // both sides, through the centre and the box edges, and where the side text starts. Phones: edge to edge.
     const buildGrid = () => {
-      const cols = innerWidth >= 1024 ? 12 : 6
-      const w = (innerWidth - (cols - 1) * 2) / cols // edge to edge, so no bare strip down either side
-      // an even number of rows, overflowing top and bottom alike: a grid line then runs through the centre both ways
-      let rows = Math.max(4, Math.ceil(innerHeight / (w + 2)))
+      const gap = 2
+      const W = innerWidth, H = innerHeight
+      if (W >= 1024) {
+        const margin = parseFloat(getComputedStyle(stage).getPropertyValue('--grid-margin')) || 120
+        const half = W / 2 - margin
+        const n = Math.max(6, Math.round(half / 150)) // cells from the centre to the margin
+        const p = half / n // one cell plus its line
+        let cols = 2 * Math.ceil(W / 2 / p + 1), rows = 2 * Math.ceil(H / 2 / p + 1) // even, so a line runs through the centre both ways
+        const gw = cols * p - gap, gh = rows * p - gap
+        Object.assign(cellsEl.style, { inset: 'auto', left: `${(W - gw) / 2}px`, top: `${(H - gh) / 2}px`, width: `${gw}px`, height: `${gh}px`,
+          gridTemplateColumns: `repeat(${cols}, ${p - gap}px)`, gridAutoRows: `${p - gap}px` })
+        cellsEl.innerHTML = '<div class="x-cell"></div>'.repeat(cols * rows)
+        // the box sits on the grid: four cells square when they fit, otherwise two; the side text starts one cell clear of it
+        const k = 4 * p - gap <= H * 0.7 ? 4 : 2
+        stage.style.setProperty('--xp-box', `${k * p - gap}px`)
+        stage.style.setProperty('--xp-p', `${p}px`)
+        return
+      }
+      const cols = 6
+      const w = (W - (cols - 1) * gap) / cols // edge to edge, so no bare strip down either side
+      let rows = Math.max(4, Math.ceil(H / (w + gap)))
       if (rows % 2) rows++
-      cellsEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`
+      Object.assign(cellsEl.style, { inset: '', left: '', top: '', width: '', height: '', gridTemplateColumns: `repeat(${cols}, 1fr)`, gridAutoRows: '' })
       cellsEl.innerHTML = '<div class="x-cell"></div>'.repeat(cols * rows)
-      // the white box sits on the grid: four cells square when they fit, otherwise two
-      if (cols === 12) {
-        const n = 4 * w + 6 <= innerHeight * 0.7 ? 4 : 2
-        stage.style.setProperty('--xp-box', `${n * w + (n - 1) * 2}px`)
-      } else stage.style.removeProperty('--xp-box')
+      stage.style.removeProperty('--xp-box'); stage.style.removeProperty('--xp-p')
     }
     if (finePointer) {
       let last
@@ -1267,14 +1400,14 @@
     const labels = $$('.launch')
     if (!labels.length) return
     const parts = [
-      ['.js-p-intro', 'The method'], ['.js-xp', 'Backstory'], ['.js-waitlist', 'Next chapter'],
+      ['.js-p-intro', 'How I work'], ['.js-xp', 'Experience'], ['.js-waitlist', 'Contact'],
     ].map(([s, t]) => [$(s), t]).filter(([el]) => el)
     let last = ''
     const update = () => {
       let t = 'Product designer & design engineer'
-      if (scrollY > vh(170)) t = `Now reading · Chapter ${pad(Math.max(gCur, 0) + 1)}`
+      if (scrollY > vh(170)) t = `Now viewing · Work ${pad(Math.max(gCur, 0) + 1)}`
       const mid = innerHeight * 0.5
-      parts.forEach(([el, name]) => { if (el.getBoundingClientRect().top < mid) t = `Now reading · ${name}` })
+      parts.forEach(([el, name]) => { if (el.getBoundingClientRect().top < mid) t = `Now viewing · ${name}` })
       if (t !== last) { last = t; labels.forEach((l) => (l.textContent = t)) }
     }
     gsap.ticker.add(update) // the gallery's chapter can change without a scroll event
@@ -1283,6 +1416,7 @@
   /* =========================================================
      BOOT
      ========================================================= */
+  let landFromHash = null
   const boot = () => {
     window.scrollTo(0, 0)
     lenis.scrollTo(0, { immediate: true, force: true })
@@ -1302,6 +1436,7 @@
     ScrollTrigger.clearScrollMemory('manual')
     window.scrollTo(0, 0)
     lenis.scrollTo(0, { immediate: true, force: true })
+    if (landFromHash) requestAnimationFrame(landFromHash) // back from a project page
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot)
   else addEventListener('load', boot)

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>xcloud.host — Hosting website, design and build · Fahim</title>
+  <meta name="description" content="Case study: the xcloud.host marketing site, designed in Figma and built in Astro with GSAP motion." />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/case.css?v=3" />
+</head>
+<body>
+  <main class="cs">
+    <header class="cs-head">
+      <ul class="cs-tags js-fade"><li>Hosting website</li><li>Astro</li><li>Motion</li></ul>
+      <h1 class="cs-title js-split">Hosting is hard to picture, so every section shows the screen you’d actually use.</h1>
+    </header>
+
+    <div class="cs-body">
+      <!-- left rail: one item per chapter; the open one follows the scroll -->
+      <aside class="cs-rail js-rail" aria-label="Chapters">
+        <section class="rail-item is-on" data-for="about">
+          <button class="rail-name" type="button"><i aria-hidden="true"></i>About the Project</button>
+          <div class="rail-text"><div>
+            <p>xcloud.host is the marketing site for xCloud, a hosting panel for WordPress, WooCommerce, Laravel, Node.js, n8n and AI tools. The job was to make a technical product easy to read: what it hosts, how you deploy, and what it costs.</p>
+          </div></div>
+        </section>
+        <section class="rail-item" data-for="approach">
+          <button class="rail-name" type="button"><i aria-hidden="true"></i>Approach</button>
+          <div class="rail-text"><div>
+            <p>Every section was designed in Figma, then built in Astro one section at a time, every value read from the design file.</p>
+            <p>Motion runs on GSAP and Lenis on one shared loop. The hero switches between Panel and AI Agents, the app orbit connects as it comes into view, and the performance section pins and walks through its three promises as you scroll.</p>
+          </div></div>
+        </section>
+        <section class="rail-item" data-for="outcome">
+          <button class="rail-name" type="button"><i aria-hidden="true"></i>Outcome</button>
+          <div class="rail-text"><div>
+            <p>Static-first: the sections that need motion get it, the rest stay plain HTML. Pricing and Git deploy stay still on purpose, so the plans and the dashboard read at a glance.</p>
+            <a class="rail-link" href="https://xcloud.host" target="_blank" rel="noopener">View site <span aria-hidden="true">↗</span></a>
+          </div></div>
+        </section>
+      </aside>
+
+      <div class="cs-media">
+        <!-- ABOUT -->
+        <div class="grp" data-grp="about">
+          <figure class="tile -flat -fade">
+            <video class="js-vid" src="../assets/case/xcloud/hero.mp4?v=2" poster="../assets/case/xcloud/hero.webp?v=2" muted loop playsinline preload="metadata" aria-label="The xcloud.host hero: the Panel / AI Agents toggle switching the headline and the product view"></video>
+          </figure>
+          <div class="row -third">
+            <figure class="tile -phone">
+              <div class="phone"><video class="js-vid" src="../assets/case/xcloud/hero-m.mp4?v=2" poster="../assets/case/xcloud/hero-m.webp?v=2" muted loop playsinline preload="metadata" aria-label="The hero on a phone"></video></div>
+            </figure>
+            <figure class="tile -bleed">
+              <video class="js-vid" src="../assets/case/xcloud/oneclick.mp4?v=3" poster="../assets/case/xcloud/oneclick.webp?v=3" muted loop playsinline preload="metadata" aria-label="Every App You Need, One Click Away: the app orbit connecting"></video>
+            </figure>
+          </div>
+        </div>
+
+        <!-- APPROACH -->
+        <div class="grp" data-grp="approach">
+          <figure class="tile -flat">
+            <video class="js-vid" src="../assets/case/xcloud/perf.mp4?v=2" poster="../assets/case/xcloud/perf.webp?v=2" muted loop playsinline preload="metadata" aria-label="Faster Performance, Stronger Security, Fully Managed: the pinned section walking through its three items"></video>
+          </figure>
+          <div class="row -half">
+            <figure class="tile -card"><img src="../assets/case/xcloud/pcard-self.webp?v=1" alt="The Self-Managed Hosting plan card" loading="lazy" /></figure>
+            <figure class="tile -bleed"><img src="../assets/case/xcloud/shipgit-visual.webp?v=1" alt="The Deploy from Git dashboard" loading="lazy" /></figure>
+          </div>
+        </div>
+
+        <!-- OUTCOME -->
+        <div class="grp" data-grp="outcome">
+          <figure class="tile -flat">
+            <img src="../assets/case/xcloud/pricing.webp?v=3" alt="Choose How You Want To Host: xCloud Hosting, Self-Managed Hosting and Managed Billing" loading="lazy" />
+          </figure>
+          <figure class="tile -flat">
+            <img src="../assets/case/xcloud/shipgit.webp?v=3" alt="Fastest Way to Bring Your Projects to Production: Ship Straight from Git Repo" loading="lazy" />
+          </figure>
+
+          <dl class="credits js-fade">
+            <div><dt>Services</dt><dd>UI Design, UX Design, Motion, Frontend Development</dd></div>
+            <div><dt>Stack</dt><dd>Figma, Astro, GSAP, Lenis, Tailwind CSS</dd></div>
+            <div><dt>Live</dt><dd><a href="https://xcloud.host" target="_blank" rel="noopener">xcloud.host ↗</a></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="back" aria-label="Back">
+    <a class="back-in" href="../#work"><span class="back-logo"><img src="../assets/logo.svg" alt="" /></span><span>Back to work</span></a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="../js/case.js?v=1"></script>
+</body>
+</html>

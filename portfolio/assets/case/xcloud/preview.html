@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>xCloud captures: review</title>
+<style>
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f4f3f0; color: #1a1915; }
+  header { padding: 28px 32px 8px; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 500; }
+  header p { margin: 0; color: #6e6d69; max-width: 70ch; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 16px; padding: 20px 32px 48px; }
+  figure { margin: 0; background: #fff; border-radius: 10px; overflow: hidden; }
+  figure.wide { grid-column: 1 / -1; }
+  figure video, figure img { display: block; width: 100%; background: #e6e5e1; }
+  figure.phone { display: flex; gap: 16px; align-items: flex-start; padding: 16px; }
+  figure.phone video { width: 240px; border-radius: 18px; }
+  figcaption { padding: 12px 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  figcaption b { font-weight: 600; }
+  .src { color: #6e6d69; font-size: 12px; }
+  .st { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #e3f794; }
+  .st.redo { background: #ffe1d6; }
+  .steps { display: flex; gap: 6px; padding: 0 14px 14px; flex-wrap: wrap; }
+  .steps button { border: 1px solid #d8d7d2; background: #fff; border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+  .steps button.on { background: #1a1915; color: #fff; border-color: #1a1915; }
+</style>
+</head>
+<body>
+<header>
+  <h1>xCloud case page: raw captures</h1>
+  <p>All captures were recorded from a local build of the repo <code>xcloud-landing-page-latest-by-fahim</code>. Nothing comes from the live site. Desktop clips are 2560px wide (recorded at 2×), with a drawn cursor and click ripple. None of this is in the case page yet.</p>
+</header>
+<main>
+  <figure class="wide">
+    <video src="flow.mp4?v=2" poster="flow.webp?v=2" controls muted loop playsinline autoplay id="flow"></video>
+    <figcaption><b>1-click app flow</b><span class="st">ready</span><span class="src">/one-click-apps → search "openclaw" → /openclaw-hosting → /checkout (customize) → Pay Now press</span></figcaption>
+    <div class="steps" id="steps"></div>
+  </figure>
+  <figure>
+    <video src="hero.mp4?v=2" poster="hero.webp?v=2" controls muted loop playsinline autoplay></video>
+    <figcaption><b>Hero</b><span class="st">ready</span><span class="src">Hero.astro · full section, Panel ↔ AI Agents toggle</span></figcaption>
+  </figure>
+  <figure>
+    <video src="oneclick.mp4?v=2" poster="oneclick.webp?v=2" controls muted loop playsinline autoplay></video>
+    <figcaption><b>Every App You Need, One Click Away</b><span class="st">ready</span><span class="src">OneClickApp.astro · orbit</span></figcaption>
+  </figure>
+  <figure>
+    <video src="perf.mp4?v=2" poster="perf.webp?v=2" controls muted loop playsinline autoplay></video>
+    <figcaption><b>Faster Performance, Stronger Security, Fully Managed</b><span class="st">ready · all 3 items</span><span class="src">Performance.astro · pinned accordion</span></figcaption>
+  </figure>
+  <figure class="phone">
+    <video src="hero-m.mp4?v=2" poster="hero-m.webp?v=2" controls muted loop playsinline autoplay></video>
+    <figcaption style="flex-direction:column"><b>Hero, phone (390 wide)</b><span class="st">ready</span><span class="src">For a phone-frame tile</span></figcaption>
+  </figure>
+  <figure>
+    <img src="pricing.webp" alt="Choose How You Want To Host" />
+    <figcaption><b>Choose How You Want To Host</b><span class="st">ready · still</span><span class="src">Pricing.astro</span></figcaption>
+  </figure>
+  <figure>
+    <img src="shipgit.webp" alt="Fastest Way to Bring Your Projects to Production" />
+    <figcaption><b>Fastest Way to Bring Your Projects to Production</b><span class="st">ready · still</span><span class="src">ShipViaGit.astro</span></figcaption>
+  </figure>
+</main>
+<script>
+  const v = document.getElementById('flow'), box = document.getElementById('steps')
+  const names = { apps: 'All apps', search: 'Search', select: 'Select OpenClaw', customize: 'Customize', deploy: 'Deploy' }
+  fetch('flow-marks.json?v=2').then(r => r.json()).then(marks => {
+    const btns = marks.map(([k, t]) => { const b = document.createElement('button'); b.textContent = names[k]; b.onclick = () => { v.currentTime = t; v.play() }; box.append(b); return b })
+    v.addEventListener('timeupdate', () => { let i = 0; marks.forEach(([, t], j) => { if (v.currentTime >= t) i = j }); btns.forEach((b, j) => b.classList.toggle('on', j === i)) })
+  })
+</script>
+</body>
+</html>

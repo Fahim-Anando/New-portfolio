@@ -30,13 +30,15 @@
   --button-height: 2.65rem;
   --header-height: calc(var(--button-height) + .6rem);
   --grid-columns: 6; --grid-margin: .6rem; --grid-gutter: .6rem;
+  --edge: .6rem; /* the thin outer gap for floating layers (footer, case sheet); --grid-margin is the page's side margin */
   --grid-width: calc(100vw - var(--grid-margin) * 2);
   --grid-column-width: calc((var(--grid-width) - ((var(--grid-columns) - 1) * var(--grid-gutter))) / var(--grid-columns));
   --full-width: 100vw;
 }
 @media (min-width: 1024px) {
-  :root { --grid-columns: 12; --grid-margin: .75rem; --grid-gutter: .75rem; }
+  :root { --grid-columns: 12; --grid-margin: 64px; --grid-gutter: .75rem; --edge: .75rem; }
 }
+@media (min-width: 1280px) { :root { --grid-margin: 120px; } }
 
 @property --sweep { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 
@@ -140,7 +142,7 @@ html.hero-dark .ht { --ht-paper: #1f1f1f; --ht-ink: #f4f3f0; --ht-mut: #8f939a; 
 .ht .hd { fill: #fff; stroke: var(--c-blue); stroke-width: 1.5; }
 html[data-hero]:not(.hero-dark) .hero .media .img::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(26 25 21 / .1); }
 /* ?dark preview: the hero sits on a near-black ground (a step off black so the dark shots keep their edges) */
-html.hero-dark { --font-display: 'Clash Grotesk', 'Helvetica Neue', sans-serif; --font-body: 'Pretendard Variable', 'Pretendard', 'Helvetica Neue', sans-serif; }
+html.hero-dark.dark-fonts { --font-display: 'Clash Grotesk', 'Helvetica Neue', sans-serif; --font-body: 'Pretendard Variable', 'Pretendard', 'Helvetica Neue', sans-serif; }
 html.hero-dark .hero > .sticky { background: #151515; color: #f4f3f0; }
 /* a hairline instead of a drop shadow: black shadows on #151515 only smudge */
 html.hero-dark .hero .media .img::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
@@ -166,9 +168,10 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 }
 .hero .line.left { --dir: -1; }
 .hero .line.right { --dir: 1; }
-.hero .line > span { transform: translateY(calc(-50% * var(--p1))) translateX(calc(55vw * var(--p2) * var(--dir) + var(--gx, 0px) * var(--p1))); }
-@media (min-width: 1024px) { .hero .line > span { transform: translateY(calc(-.65rem * var(--p1))) translateX(calc(55vw * var(--p2) * var(--dir) + var(--gx, 0px) * var(--p1))); } }
-/* --gx (main.js) slides "Art" and "connects." so the space between them is on the screen's centre, where the white box grows; it happens in the first scroll (--p1), before the box appears */
+.hero .line > span { transform: translateY(calc(-50% * var(--p1))) translateX(calc(65vw * var(--p2) * var(--dir))); }
+@media (min-width: 1024px) { .hero .line > span { transform: translateY(calc(-.65rem * var(--p1))) translateX(calc(65vw * var(--p2) * var(--dir))); } }
+/* the words never slide sideways before the box: the box opens in the gap between "Art" and "connects." (--gx, main.js)
+   and drifts to the screen's centre as it grows; the words fly out faster (65vw) than the box widens, so they never touch */
 
 .hero .medias { position: absolute; inset: 0; overflow: hidden; perspective: 100svh; }
 .hero .media { position: absolute; aspect-ratio: var(--ar); opacity: 0; }
@@ -261,7 +264,7 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .gallery { position: relative; z-index: 2; height: calc(var(--n, 7) * 60lvh + 395lvh); --p2: 0; }
 /* the work section IS the white box: it lies over the hero from the top and grows from the gap
    between "real" and "people" to 100vw × 100vh, its content fading up as it fills the screen */
-.gallery > .sticky { background: var(--c-white); transform: scale(var(--p2)); transform-origin: 50% 50%; }
+.gallery > .sticky { background: var(--c-white); transform: translateX(calc(var(--gx, 0px) * -1 * (1 - var(--p2)))) scale(var(--p2)); transform-origin: 50% 50%; }
 .gallery > .sticky::after { content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--c-white);
   opacity: clamp(0, calc((.92 - var(--p2)) / .5), 1); }
 .gallery.is-growing { pointer-events: none; }
@@ -273,7 +276,11 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .gallery .g-stage { position: absolute; inset: 0; }
 .gallery .g-item { position: absolute; left: 50%; top: 50%; width: var(--gw); aspect-ratio: 4 / 5; overflow: hidden; cursor: pointer; will-change: transform; background: var(--c-stone, #d8d7d1); }
 .gallery .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gallery .g-copy { position: absolute; left: calc(50% - var(--gw) / 2); top: calc(50% - 4lvh + var(--gw) * .625 + 1rem); width: var(--gw); }
+.gallery .g-copy { position: absolute; left: calc(50% - var(--gw) / 2); top: calc(50% + var(--g-y, -4lvh) + var(--gw) * .625 + 1rem); width: var(--g-cw, var(--gw)); }
+/* short phones: a smaller photo, so heading, photo, copy and the number all fit one screen */
+@media (max-width: 1023px) and (max-height: 760px) { .gallery > .sticky { --gw: min(56vw, 30lvh); } }
+/* very short phones: the heading takes two lines instead of three, leaving the photo room above the number */
+@media (max-width: 1023px) and (max-height: 700px) { .gallery .g-header .t-h2 { max-width: none; } .gallery .g-header .t-h2 br:first-of-type { display: none; } }
 @media (max-width: 1023px) { .gallery .g-copy .t-h2 { font-size: 1.17rem; line-height: 1.05; } }
 .gallery .g-line { overflow: hidden; }
 .gallery .g-line > * { display: block; }
@@ -290,7 +297,8 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
   .gallery .g-header { top: calc(var(--button-height) + 3.75rem); }
   /* --g-top / --g-h (main.js gAlign): from the top of "Chapters" to the bottom of the big number */
   .gallery .g-item { width: auto; height: var(--g-h, 64lvh); top: calc(var(--g-top, 18lvh) + var(--g-h, 64lvh) / 2); }
-  .gallery .g-copy { left: calc(50% - 8vw + var(--g-h, 64lvh) * .4 + 1.5rem); top: var(--g-top, 18lvh); width: 15rem; }
+  /* --g-cx / --g-cy: portrait screens, where gAlign puts the copy under the photo */
+  .gallery .g-copy { left: var(--g-cx, calc(50% + var(--g-x, -8vw) + var(--g-h, 64lvh) * .4 + 1.5rem)); top: var(--g-cy, var(--g-top, 18lvh)); width: 15rem; }
   .gallery .g-count { bottom: 3rem; }
   .gallery .g-num { font-size: 5.8rem; }
 }
@@ -400,14 +408,14 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .p-say.-a1 .p-num { left: -.04em; bottom: -.1em; }
 .p-say.-a2 .p-num { right: -.04em; top: -.02em; }
 .p-em { color: var(--c-gray); transition: color .4s var(--ease-out-swift); }
-.p-slot { display: inline-block; width: .7em; height: .7em; vertical-align: 0; margin: 0 .16em; } /* cap-height square on the baseline, clear of the line above */
+.p-slot { display: inline-block; width: .7em; height: .7em; vertical-align: -.09em; margin: 0; } /* cap-height square, dropped a touch below the baseline so the gap to the line above (its descenders) matches the gap to the line below (its ascenders); one plain word space either side, like a word */
 @media (min-width: 1024px) {
   .p-say { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--grid-gutter); align-content: center; }
   .p-meta { grid-column: 1 / span 3; flex-direction: row; justify-content: space-between; margin: 0; position: absolute; left: var(--grid-margin); right: var(--grid-margin); top: 2rem; }
-  .p-sentence { font-size: min(5.6rem, 6.4vw); } /* capped so the longest unwrapped line fits (the display face runs wide) */
+  .p-sentence { font-size: min(5.6rem, 5.3vw); } /* the longest unwrapped line (~13.6em) must fit inside the margins at every width */
   .p-num { font-size: max(250px, min(100 * calc(420 / var(--desktop-width)) * 1vw, 100 * calc(420 / var(--desktop-height)) * 1svh)); }
   .p-say.-a0 .p-sentence { grid-column: 1 / span 9; }
-  .p-say.-a1 .p-sentence { grid-column: 4 / span 9; text-align: right; }
+  .p-say.-a1 .p-sentence { grid-column: 1 / -1; text-align: right; } /* right-aligned lines grow leftwards, so give them the whole row */
   .p-say.-a2 .p-sentence { grid-column: 2 / span 11; }
   .p-say.-a2 .ln:nth-child(2) { padding-left: 1.6em; }
   .p-say.-a2 .ln:nth-child(3) { padding-left: .6em; }
@@ -415,9 +423,13 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
   .p-em:hover { color: var(--c-black); }
 }
 .p-board { align-items: center; }
-.p-grid { position: relative; width: calc(100vw - var(--grid-margin) * 2); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
-@media (min-width: 1024px) { .p-grid { grid-template-columns: repeat(8, 1fr); } }
-.p-cell { --lit: #1f6ef1; aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: .4rem; background: rgb(255 255 255 / .45); transition: background-color 1.1s var(--ease-out-power2), color .3s; }
+/* the board fills the whole screen (100vw × 100vh): 8 × 4 cells on desktop, 4 × 6 on phones, stretched to fit */
+.p-board > .p-grid { position: absolute; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, 1fr); gap: 2px; }
+@media (min-width: 1024px) { .p-board > .p-grid { grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(4, 1fr); } }
+/* the board starts under the nav, so the top row's labels (and the box landing there) aren't hidden behind it */
+@media (max-width: 1023px) { .p-board > .p-grid { top: calc(var(--button-height) + 1.6rem); height: calc(100lvh - var(--button-height) - 1.6rem); } }
+@media (min-width: 1024px) { .p-board > .p-grid { top: calc(var(--button-height) + 2.1rem); height: calc(100lvh - var(--button-height) - 2.1rem); } }
+.p-cell { --lit: #1f6ef1; display: grid; place-items: center; text-align: center; padding: .4rem; background: rgb(255 255 255 / .45); transition: background-color 1.1s var(--ease-out-power2), color .3s; }
 .p-cell.-tile { background: var(--c-white); color: var(--c-black); }
 .p-cell.is-lit { background: var(--lit); transition-duration: .08s; }
 .p-cell.-tile:hover { background: var(--c-black); color: var(--c-white); transition-duration: .25s; }
@@ -432,11 +444,11 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .p-panel .p-cell.-tile:hover { background: #151515; color: var(--c-white); }
 .p-panel.-c2 .p-cell.-tile:hover { background: #1f6ef1; }
 .p-title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; pointer-events: none; font-family: var(--font-display); font-size: 19vw; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
-@media (min-width: 1024px) { .p-title { font-size: 10.5vw; } }
+@media (min-width: 1024px) { .p-title { font-size: 10.5vw; top: calc(50% + (var(--button-height) + 2.1rem) / 2); } } /* centred on the board, which starts under the nav */
 .p-title .mask { display: inline-block; overflow: hidden; padding: .12em .3em .2em; vertical-align: top; }
 .p-title .mask span { display: inline-block; }
 .p-cap { position: absolute; left: var(--grid-margin); top: 2rem; display: none; }
-@media (min-width: 1024px) { .p-cap { display: block; } }
+/* the top-left slot belongs to the nav logo now (it always hid the caption); the big word and the tiles name the part */
 .p-box { position: absolute; left: 0; top: 0; z-index: 3; width: 4rem; height: 4rem; display: grid; place-items: center; background: var(--c-white); color: var(--c-black); will-change: transform; pointer-events: none; }
 .p-box svg { grid-area: 1 / 1; width: 46%; height: 46%; }
 
@@ -468,19 +480,22 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .waitlist canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* ?contact=<name>: the section keeps its height; versions draw into a pinned full-screen stage */
 .waitlist.cc > .cc-stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+/* the chat contact ends the page: one screen, no scrolling on past it, and no footer opening over it */
+.waitlist.cc { height: 100lvh; }
+html[data-contact] .app-footer { display: none; }
 
 /* =========================================================
    FOOTER / FIXED BAR
    ========================================================= */
 .app-footer {
-  position: fixed; inset: var(--grid-margin) var(--grid-margin) auto; z-index: 3; pointer-events: none;
-  width: calc(var(--full-width) - var(--grid-margin) * 2);
+  position: fixed; inset: var(--edge) var(--edge) auto; z-index: 3; pointer-events: none;
+  width: calc(var(--full-width) - var(--edge) * 2);
   --p: 0; --ip: calc(1 - var(--p)); --spacing: .3rem;
   --min-w: max(33vw, 475px); --min-h: calc(var(--button-height) + var(--spacing) * 2);
   --side-shift: calc((var(--full-width) - var(--min-w)) * .5);
   --footer-height: calc(50svh + var(--min-h) * 2); height: var(--footer-height);
 }
-@media (min-width: 1024px) { .app-footer { inset: auto var(--grid-margin) var(--grid-margin) var(--grid-margin); } }
+@media (min-width: 1024px) { .app-footer { inset: auto var(--edge) var(--edge) var(--edge); } }
 /* the old bar is replaced by the top nav: the footer only shows once it starts opening at the end of the page */
 .app-footer { opacity: clamp(0, calc(var(--p) * 6), 1); }
 .app-footer a, .app-footer button { pointer-events: all; }
@@ -538,7 +553,7 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .tt-modal.-active { visibility: visible; transition-delay: 0s; }
 .tt-modal .bg { position: absolute; inset: 0; background: var(--c-veil, #cfcdc7); opacity: 0; cursor: pointer; transition: opacity .4s var(--ease-out-power2); }
 .tt-modal.-active .bg { opacity: .75; }
-.tt-modal .inner { position: relative; width: calc(100% - var(--grid-margin) * 2); }
+.tt-modal .inner { position: relative; width: calc(100% - var(--edge) * 2); }
 @media (min-width: 1024px) { .tt-modal .inner { width: max(495px, 32vw); } }
 .tt-modal .close { position: absolute; left: 50%; top: 0; z-index: 1; --s: calc(var(--button-height) - .35rem); margin-left: calc(var(--s) * -.5 - .35rem); margin-top: calc(var(--button-height) * -.5); transform: scale(0); transition: transform .4s var(--ease-out-swift); }
 .tt-modal.-active .close { transform: scale(1); transition-delay: .2s; }
@@ -549,7 +564,7 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .tt-modal .content {
   background: #fff; max-height: calc(100svh - 10rem); overflow-y: auto; text-align: center;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 3.5rem calc(var(--grid-margin) * 2) calc(var(--grid-margin) * 2);
+  padding: 3.5rem calc(var(--edge) * 2) calc(var(--edge) * 2);
   clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); transform: translate3d(0, 2rem, 0);
   transition: clip-path var(--duration) var(--ease-out-power2), transform 0s linear var(--duration);
 }
@@ -571,6 +586,13 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
    NAV — logo · sections · résumé (separate pills, centred at the top)
    ========================================================= */
 /* logo on the left, résumé on the right, sections centred on the page */
+.nav-blur {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 4; height: calc(1.25rem + var(--button-height) + 2rem); pointer-events: none;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  /* fully blurred behind the bar, fading out below it so there's no hard edge */
+  -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent);
+}
+@media (max-width: 639px) { .nav-blur { height: calc(.75rem + var(--button-height) + 1.5rem); } }
 .site-nav { position: fixed; top: 1.25rem; left: var(--grid-margin); right: var(--grid-margin); z-index: 4; pointer-events: none;
   display: flex; align-items: center; justify-content: space-between; font-size: .875rem; line-height: 1; transition: transform .6s var(--ease-out-swift), opacity .4s; }
 .site-nav > * { pointer-events: auto; }
@@ -615,6 +637,11 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .sq-btn.-sm { --h: 2.3rem; font-size: .65rem; }
 .sq-btn.-sm .sq-label { padding: 0 .85rem; }
 .sq-btn.is-done { background: var(--in); }
+/* low-priority version: text only, short, no arrow, no border or fill, in the grey (tertiary) text colour; black on hover */
+.sq-btn.-line { --h: 1.6rem; background: transparent; color: var(--c-gray); padding: 0; transition: color .3s var(--ease); }
+.sq-btn.-line .sq { display: none; }
+.sq-btn.-line .sq-label, .sq-btn.-line.-sm .sq-label { padding: 0; }
+@media (hover: hover) { .sq-btn.-line:hover, .sq-btn.-line:focus-visible { background: transparent; color: var(--c-black); } }
 @media (hover: hover) {
   .sq-btn:hover, .sq-btn:focus-visible { background: var(--in); }
   .sq-btn:hover .sq.-in, .sq-btn:focus-visible .sq.-in { width: var(--sq); }
@@ -632,11 +659,11 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .sticky-cursor i { position: absolute; left: 0; top: 0; display: block; border-radius: 999px; background: #fff; transition: background-color .3s; }
 /* over the current work photo: a brand-blue "View details" button that follows the pointer */
 .sticky-cursor.is-view { mix-blend-mode: normal; }
-.sticky-cursor.is-view i { background: rgb(239 241 240 / .64); backdrop-filter: blur(64px); -webkit-backdrop-filter: blur(64px); }
-.sticky-cursor .cur-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(.6); white-space: nowrap; color: #fff; font-weight: 400; font-size: .75rem; letter-spacing: .04em; opacity: 0; transition: opacity .2s, transform .45s cubic-bezier(.19,1,.22,1); }
+.sticky-cursor.is-view i { background: rgb(255 255 255 / .2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); } /* see-through: the photo shows behind it */
+.sticky-cursor .cur-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(.6); white-space: nowrap; color: #fff; font-weight: 400; font-size: .62rem; letter-spacing: .04em; opacity: 0; transition: opacity .2s, transform .45s cubic-bezier(.19,1,.22,1); }
 .sticky-cursor .cur-label { display: flex; align-items: center; gap: .4em; }
 .sticky-cursor .cur-label svg { width: .95em; height: .95em; }
-.sticky-cursor.is-view .cur-label { color: #151515; opacity: 1; transform: translate(-50%, -50%) scale(1); transition-delay: .08s; }
+.sticky-cursor.is-view .cur-label { color: #fff; text-shadow: 0 0 10px rgb(0 0 0 / .45); opacity: 1; transform: translate(-50%, -50%) scale(1); transition-delay: .08s; }
 @media (hover: hover) and (pointer: fine) { .gallery .g-item.is-current { cursor: none; } }
 
 
@@ -670,7 +697,7 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .xp-logo { flex: none; width: 2.6rem; height: 2.6rem; border-radius: .3rem; background: var(--c-white); color: var(--c-black); display: grid; place-items: center; overflow: hidden;
   font-family: var(--font-display); font-weight: 600; font-size: .94rem; letter-spacing: -.03em; }
 .xp-logo img { width: 70%; height: 70%; object-fit: contain; }
-.xp-side { position: absolute; top: 50%; z-index: 3; width: calc(50% - var(--xp-box, min(32vw, 48vh)) / 2 - 3rem); transform: translateY(-50%); pointer-events: none; }
+.xp-side { position: absolute; top: 50%; z-index: 3; width: calc(50% - var(--xp-box, min(32vw, 48vh)) / 2 - 1px - var(--xp-p, 2.25rem) - var(--grid-margin)); /* ends one cell short of the box, on a grid line */ transform: translateY(-50%); pointer-events: none; }
 .xp-side.-l { left: var(--grid-margin); }
 .xp-side.-r { right: var(--grid-margin); }
 .xp-co { display: flex; align-items: center; gap: .65rem; }
@@ -680,10 +707,12 @@ html.hero-dark.in-hero .launch { color: #f4f3f0; }
 .xp-sent em { font-style: normal; opacity: .5; transition: opacity .4s; }
 .xp-sent em:hover { opacity: 1; }
 @media (max-width: 1023px) {
-  .xp-box { top: 36%; width: 52vw; }
-  .xp-year { font-size: 12vw; }
+  /* --xb: the box size. 52vw, but never taller than the room between the heading (13.4rem down) and the company row:
+     company + role (3.4rem + 8vw) sit 1.2rem above three lines of sentence (2.4rem + 15.3vw from the bottom), plus a 1.2rem gap */
+  .xp-box { --xb: min(52vw, max(9rem, calc(100vh - 20.4rem - 23.3vw))); top: max(36%, calc(var(--button-height) + 3.75rem + 7rem + var(--xb) / 2)); width: var(--xb); } /* top is the box's centre: half the box below the heading, never over it */
+  .xp-year { font-size: calc(var(--xb) * .23); }
   .xp-side { top: auto; transform: none; width: auto; left: var(--grid-margin); right: var(--grid-margin); }
-  .xp-side.-l { bottom: 9.5rem; } .xp-side.-r { bottom: 1.2rem; }
+  .xp-side.-l { bottom: calc(2.4rem + 15.3vw); } .xp-side.-r { bottom: 1.2rem; } /* the role ends 1.2rem above a three-line sentence */
   .xp-role { font-size: 8vw; margin-top: .8rem; }
   .xp-sent { font-size: 5vw; min-height: 0; }
 }

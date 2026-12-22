@@ -17,7 +17,8 @@
 .cc-chat-type .ct-note { margin-top: 1.6rem; max-width: 24rem; font-size: .95rem; line-height: 1.4; color: var(--c-gray); }
 .cc-chat-type .ct-links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: 1.8rem; }
 .cc-chat-type .ct-links a { border-bottom: 1px solid currentColor; padding-bottom: .1rem; transition: color .3s var(--ease-out-power2); }
-.cc-chat-type .ct-links a:hover { color: var(--c-blue); }
+/* no colour change: the cursor already inverts behind the link (a blue link would invert to orange) */
+@media (hover: none) { .cc-chat-type .ct-links a:hover { color: var(--c-blue); } }
 
 /* right: the conversation */
 .cc-chat-type .ct-panel { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--c-white); }
@@ -128,7 +129,8 @@
   .cc-chat-type .ct-title { margin-top: .6rem; max-width: none; font-size: 9.4vw; line-height: .95; }
   .cc-chat-type .ct-note, .cc-chat-type .ct-links { display: none; }
   .cc-chat-type .ct-head { padding: .75rem .9rem; }
-  .cc-chat-type .ct-head-r { font-size: .6rem; }
+  .cc-chat-type .ct-head-r { font-size: .6rem; text-wrap: balance; }
+  .cc-chat-type .ct-sub { white-space: nowrap; } /* "Assistant · online" stays on one line; the note on the right wraps instead */
   .cc-chat-type .ct-thread { padding: 1rem .9rem .5rem; }
   .cc-chat-type .ct-b { font-size: 1.05rem; }
   .cc-chat-type .ct-row { max-width: 90%; }
@@ -169,3 +171,4 @@
 @keyframes ct-spark { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(45deg) scale(.7); } 100% { transform: rotate(90deg) scale(1); } }
 @keyframes ct-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cc-chat-type .ct-panel.is-busy .ct-av-spark, .cc-chat-type .ct-sub em { animation: none; } }
+

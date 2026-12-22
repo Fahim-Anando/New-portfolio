@@ -1,0 +1,26 @@
+/* 9 · EDITORIAL, after hahaijia.com: a huge title (the site's t-huge), meta beside it, three columns, strips */
+.hero, .wide, .three, #project > section, #project > .next { margin-inline: var(--grid-margin); }
+.hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6vw; align-items: end; padding: 4rem 0 2.5rem; }
+.hero h1 { font-size: clamp(3.6rem, 9vw, 9rem); line-height: .9; letter-spacing: -.05em; }
+.hero .s { margin-top: 1.5rem; max-width: 30rem; color: #4a4843; }
+.meta { display: grid; gap: 1rem; justify-self: end; text-align: right; }
+.meta dt { margin-bottom: .35rem; }
+.meta dd { font-size: .9rem; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gutter); padding: 5rem 0; border-bottom: 1px solid var(--line); }
+.three h2 { font: 400 .65rem/1.1 var(--font-body); letter-spacing: .03em; text-transform: uppercase; color: var(--mute); margin-bottom: 1rem; }
+.three p { font: 400 1.2rem/1.2 var(--font-display); letter-spacing: -.02em; max-width: 18em; }
+#project > section { display: grid; grid-template-columns: 1fr 1.8fr; column-gap: 6vw; padding-top: 5rem; }
+#project > section > .caps, #project > section > p { grid-column: 1; }
+#project > section > .caps { margin-bottom: 1rem; }
+#project > section > p { color: #4a4843; margin-bottom: .8rem; }
+.strip { grid-column: 2; grid-row: 1 / span 6; display: grid; gap: var(--grid-gutter); }
+.strip.n2 { grid-template-columns: 1fr 1.6fr; align-items: start; }
+.strip .m.-tall { aspect-ratio: 3 / 4; }
+.strip .m.-tall video, .strip .m.-tall img { object-fit: contain; }
+.strip.n1 .m.-tall { width: min(22rem, 60%); }
+#project > .next { margin-top: 8rem; }
+@media (max-width: 860px) {
+  .hero, .three, #project > section { grid-template-columns: 1fr; }
+  .meta { justify-self: start; text-align: left; }
+  .strip { grid-column: 1; grid-row: auto; margin-top: 1rem; } .strip.n2 { grid-template-columns: 1fr; }
+}

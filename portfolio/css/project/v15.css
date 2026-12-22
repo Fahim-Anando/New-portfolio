@@ -1,0 +1,13 @@
+@import url('index.css?v=6');
+/* 15 · INDEX B: facts in one row; the rail lists every project under the chapters; a pager at the end */
+#project > .rail .kick { margin: 2.6rem 0 .8rem; }
+.wlist { display: grid; gap: .45rem; }
+.wlist a { display: flex; align-items: center; gap: .5rem; color: var(--mute); font-size: .9rem; transition: color .3s; }
+.wlist a:hover, .wlist a[aria-current] { color: var(--ink); }
+.wlist a[aria-current]::before { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: var(--c-blue); }
+.pager { display: grid; grid-template-columns: 1fr 1fr; margin-top: 6rem; border-top: 1px solid var(--ink); }
+.pager a { display: grid; gap: .6rem; padding: 1rem 0; }
+.pager a + a { text-align: right; border-left: 1px solid var(--line); }
+.pn { font: 400 1.65rem/1 var(--font-display); letter-spacing: -.03em; transition: transform .5s var(--ease); }
+.pager a:first-child:hover .pn { transform: translateX(-.4rem); }
+.pager a + a:hover .pn { transform: translateX(.4rem); }

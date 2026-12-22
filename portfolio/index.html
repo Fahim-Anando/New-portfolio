@@ -3,13 +3,16 @@
 <!-- preview switch: ?dark puts the hero on a dark ground (set before paint so it never flashes light) -->
 <script>
   // ?hero=tools | ui | crops | glyph | wire swaps the hero's floating pictures for another set (js/hero-tiles.js)
-  // the hero is the mix (pictures with dots behind them, js/hero/mix.js); ?hero=classic brings back the pictures alone
+  // the hero is the orbit (js/hero/orbit.js); ?hero=mix is the dots version, ?hero=classic the pictures alone
   const heroParam = new URLSearchParams(location.search).get('hero')
-  const heroSet = heroParam === 'classic' ? '' : heroParam || 'mix'
+  // ?hero=dark: the mix hero's tiles on a dark ground, same fonts, no dot field
+  const heroDark = heroParam === 'dark'
+  const heroSet = heroParam === 'classic' ? '' : heroDark ? 'mix' : heroParam || 'orbit' // the orbit is the hero; ?hero=mix etc. keep the drafts
+  if (heroDark) document.documentElement.classList.add('hero-dark', 'in-hero', 'no-dots') // no dot field: just the tiles on dark
   if (heroSet) document.documentElement.dataset.hero = heroSet
-  // ?hero=type | frame | morph | build | line is a whole other hero, not another set of tiles (js/hero/<name>.js)
-  const heroConcept = ['type', 'frame', 'morph', 'build', 'line', 'mix'].includes(heroSet) ? heroSet : ''
-  if (heroConcept) document.write('<link rel="stylesheet" href="css/hero/' + heroConcept + '.css?v=2">')
+  // ?hero=type | frame | morph | build | line | orbit | carousel is a whole other hero, not another set of tiles (js/hero/<name>.js)
+  const heroConcept = ['type', 'frame', 'morph', 'build', 'line', 'mix', 'orbit', 'carousel'].includes(heroSet) ? heroSet : ''
+  if (heroConcept) document.write('<link rel="stylesheet" href="css/hero/' + heroConcept + '.css?v=7">')
   // ?contact=<name> swaps the contact section for another version (js/contact/<name>.js)
   // the contact section is the chat (js/contact/chat-type.js); ?contact=classic brings back the old one
   const CONTACTS = ['chat-type']
@@ -17,10 +20,10 @@
   const contactSet = contactParam === 'classic' ? '' : CONTACTS.includes(contactParam) ? contactParam : 'chat-type'
   if (contactSet) {
     document.documentElement.dataset.contact = contactSet
-    document.write('<link rel="stylesheet" href="css/contact/' + contactSet + '.css?v=3">')
+    document.write('<link rel="stylesheet" href="css/contact/' + contactSet + '.css?v=7">')
   }
   if (new URLSearchParams(location.search).has('dark')) {
-    document.documentElement.classList.add('hero-dark', 'in-hero')
+    document.documentElement.classList.add('hero-dark', 'in-hero', 'dark-fonts')
     // the dark version: Clash Grotesk headings (Fontshare), Pretendard body, loaded only here
     document.write('<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600,700&display=swap">')
     document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">')
@@ -30,6 +33,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Fahim Anando — Product Designer &amp; Design Engineer</title>
+  <meta name="description" content="Product designer and design engineer in Dhaka. I test ideas on synthetic users, design and build fast with AI tools, and ship front end that goes live." />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
 
   <!-- Fonts: Space Grotesk (headings/display), Geist (body), Geist (labels) -->
@@ -57,18 +61,20 @@
   </style>
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.14/dist/lenis.css" />
-  <link rel="stylesheet" href="css/site.css?v=89" />
+  <link rel="stylesheet" href="css/site.css?v=111" />
 </head>
 <body class="bg-beige text-ink font-sans antialiased">
 
   <!-- ===================== NAV: logo — sections — résumé ===================== -->
+  <!-- a frosted strip behind the navbar so content scrolling under it blurs -->
+  <div class="nav-blur" aria-hidden="true"></div>
   <nav class="site-nav js-nav" aria-label="Main">
     <a class="nav-pill nav-logo" href="#hero" data-go="hero" aria-label="Fahim Anando, home"><img class="nav-mark" src="assets/logo.svg" alt="" width="25" height="25" />Fahim Anando</a>
     <div class="nav-pill nav-links js-nav-links">
       <span class="nav-ind js-nav-ind" aria-hidden="true"></span>
       <a class="nav-link" href="#work" data-go="work">Work</a>
       <a class="nav-link" href="#process" data-go="process">Process</a>
-      <a class="nav-link" href="#experience" data-go="experience">Story</a>
+      <a class="nav-link" href="#experience" data-go="experience">Experience</a>
       <a class="nav-link" href="#waitlist" data-go="contact">Contact</a>
     </div>
     <!-- conveyor button (from the 404 page) with a download arrow: a square slides in from the left while the other folds away -->
@@ -83,7 +89,6 @@
 
     <!-- ===================== HERO ===================== -->
     <section class="hero" id="hero">
-      <p class="launch desktop t-mono">Product designer &amp; design engineer</p>
       <div class="sticky">
         <div class="title-wrapper">
           <h1 class="title t-h1" aria-label="Design communicates. Art connects.">
@@ -97,7 +102,6 @@
 
         </div>
         <div class="medias js-hero-medias"></div>
-        <p class="launch t-mono mobile">Product designer &amp; design engineer</p>
       </div>
     </section>
 
@@ -106,7 +110,7 @@
       <div class="sticky">
         <header class="g-header grid-padding">
           <p class="t-mono">Selected work</p>
-          <h2 class="t-h2 js-g-heading">Chapters<br />written<br />so far</h2>
+          <h2 class="t-h2 js-g-heading">Work<br />that went<br />live</h2>
         </header>
         <div class="g-stage js-g-stage"></div>
         <div class="g-copy js-g-copy" aria-live="polite"></div>
@@ -120,9 +124,9 @@
     <!-- ===================== PROCESS INTRO (heading that hands over to the process) ===================== -->
     <section class="p-intro js-p-intro" aria-label="How I work">
       <div class="sticky">
-        <h2 class="pi-title js-pi-title" aria-label="Every story starts as a messy first draft.">
-          <span class="pi-line"><span class="pi-in">Every story starts</span></span>
-          <span class="pi-line"><span class="pi-in">as a messy first draft.</span></span>
+        <h2 class="pi-title js-pi-title" aria-label="I don't stop at handoff. I ship it live.">
+          <span class="pi-line"><span class="pi-in">I don&rsquo;t stop at handoff.</span></span>
+          <span class="pi-line"><span class="pi-in">I ship it live.</span></span>
         </h2>
       </div>
     </section>
@@ -143,7 +147,7 @@
     <section class="xp js-xp" id="experience" aria-label="Experience">
       <div class="xp-stage js-xp-stage">
         <div class="xp-cells js-xp-cells" aria-hidden="true"></div>
-        <div class="xp-hd"><p class="t-mono">Experience</p><h2 class="t-h2">The story<br />so far</h2></div>
+        <div class="xp-hd"><p class="t-mono">Experience</p><h2 class="t-h2">Where I&rsquo;ve<br />been</h2></div>
         <div class="xp-side -l js-xp-left"><div class="xp-co js-xp-co"></div><p class="xp-role js-xp-role"></p></div>
         <div class="xp-box js-xp-box"><div class="xp-in js-xp-in">
           <div class="xp-top t-mono"><span></span><span class="js-xp-n">01 / 03</span></div>
@@ -157,12 +161,12 @@
     <!-- ===================== NEXT CHAPTER (contact) ===================== -->
     <section class="waitlist js-waitlist" id="waitlist">
       <div class="sticky grid-padding">
-        <h2 class="intro-title title t-h1 js-wl-intro" aria-label="No jargon. No dead ends. No tired users. Just screens that make sense to real people.">
+        <h2 class="intro-title title t-h1 js-wl-intro" aria-label="No decks. No dead mockups. No long waits. Just front end that ships to real people.">
           <div class="line top">
-            <span class="word">No jargon.</span><span class="word">No dead ends.</span><span class="word">No tired users.</span>
+            <span class="word">No decks.</span><span class="word">No dead mockups.</span><span class="word">No long waits.</span>
           </div>
           <div class="line bottom">
-            <span class="word">Just</span><span class="word">screens</span><span class="word">that</span><span class="word">make</span><span class="word">sense</span><br />
+            <span class="word">Just</span><span class="word">front</span><span class="word">end</span><span class="word">that</span><span class="word">ships</span><br />
             <span class="word">to</span><span class="word"><span class="svg-word js-wl-svgword"><svg viewBox="0 0 328 67" fill="none"><path d="M314.698 65.9968C322.707 56.4457 327 45.1096 327 33.5C327 21.8872 322.71 10.5512 314.698 1H13.3018C5.28961 10.5512 1 21.8872 1 33.5C1 45.1128 5.28961 56.4488 13.3018 66H314.702L314.698 65.9968Z" stroke="#1A1915" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round"/></svg><span>real people.</span></span></span>
           </div>
         </h2>
@@ -170,7 +174,7 @@
           <p class="waitlist-title title t-h1 js-wl-title"></p>
           <div class="btn js-wl-btn">
             <a class="sq-btn t-mono" href="mailto:fahim.anando@gmail.com"><span class="sq -in" aria-hidden="true"><i></i></span><span class="sq-label">Say hello</span><span class="sq -out" aria-hidden="true"><i></i></span></a>
-            <p class="wl-note">If it needs to be clear before it can be beautiful, that&rsquo;s my favorite kind of problem. Messy is a fine place to start.</p>
+            <p class="wl-note">Bring the messy idea. I&rsquo;ll bring a live link.</p>
           </div>
         </div>
         <canvas class="js-wl-canvas"></canvas>
@@ -204,7 +208,7 @@
         <ul class="socials">
           <!-- TODO: add your profile links -->
           <li><a href="#" class="t-mono step link" tabindex="-1" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="#" class="t-mono step link" tabindex="-1" target="_blank" rel="noopener">X</a></li>
+          <li><a href="#" class="t-mono step link" tabindex="-1" target="_blank" rel="noopener">Twitter / X</a></li>
           <li><a href="#" class="t-mono step link" tabindex="-1" target="_blank" rel="noopener">Peerlist</a></li>
         </ul>
         <div class="buttons main-buttons">
@@ -231,11 +235,11 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/EasePack.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
 
-  <script src="js/assets.js?v=29"></script>
+  <script src="js/assets.js?v=36"></script>
   <script src="js/hero-tiles.js?v=2"></script>
   <script src="js/icons.js?v=22"></script>
-  <script>if (heroConcept) document.write('<script src="js/hero/' + heroConcept + '.js?v=13"><\/script>')</script>
-  <script>if (contactSet) document.write('<script src="js/contact/' + contactSet + '.js?v=3"><\/script>')</script>
-  <script src="js/main.js?v=84"></script>
+  <script>if (heroConcept) document.write('<script src="js/hero/' + heroConcept + '.js?v=27"><\/script>')</script>
+  <script>if (contactSet) document.write('<script src="js/contact/' + contactSet + '.js?v=7"><\/script>')</script>
+  <script src="js/main.js?v=113"></script>
 </body>
 </html>
